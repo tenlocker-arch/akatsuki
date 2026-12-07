@@ -110,7 +110,7 @@ input[type=range]{accent-color:var(--turf);height:44px;width:100%}
 <header class="band top">
   <div class="wrap">
     <h1>神様ロジック競馬予想</h1>
-    <p class="lede">能力、相手関係、血統、展開、馬場と天気、厩舎、調子まで十の原則で数値化し、勝率と期待値から印と買い目を出します。どの数字を書き換えても、その場で全部引き直されます。</p>
+    <p class="lede">能力、相手関係、血統、展開、馬場と天気、厩舎、調子まで十の原則で数値化し、勝率と期待値から印と買い目を出します。中央競馬は、4年分のJRAのレースで学習した式で勝率を補正します。どの数字を書き換えても、その場で全部引き直されます。</p>
     <form class="race" id="race" autocomplete="off">
       <label class="wide">レース名<input id="r-name"></label>
       <label>コース<select id="r-surface"><option>芝</option><option>ダート</option></select></label>
@@ -122,6 +122,7 @@ input[type=range]{accent-color:var(--turf);height:44px;width:100%}
       <label>内外の傾向<select id="r-biasx"><option>フラット</option><option>内有利</option><option>外有利</option></select></label>
       <label>前後の傾向<select id="r-biasy"><option>フラット</option><option>前残り</option><option>差し有利</option></select></label>
       <label>予算(円)<input id="r-budget" type="number" inputmode="numeric" step="100" min="100"></label>
+      <label>計算モード<select id="r-mode"><option>JRA学習済み</option><option>手動配分</option></select></label>
       <label>オッズ反映 <output id="r-blendv"></output><input id="r-blend" type="range" min="0" max="100" step="5"></label>
     </form>
   </div>
@@ -136,7 +137,7 @@ input[type=range]{accent-color:var(--turf);height:44px;width:100%}
         <thead><tr><th class="mk">印</th><th>馬</th><th>勝率</th><th class="n">複勝率</th><th class="n hide-s">単勝</th><th class="n">期待値</th></tr></thead>
         <tbody id="rank"></tbody>
       </table>
-      <p class="note">消は、人気なのに採点の裏付けがない危険な人気馬です。期待値は推定勝率×単勝オッズで、1.0を超えると買い続けたときに得になる計算です。行をタップすると右の分析が切り替わります。</p>
+      <p class="note">消は、人気なのに裏付けがない危険な人気馬です（JRA学習済みモードでは、学習済みの勝率が市場の評価の8割未満の上位人気馬）。期待値は推定勝率×単勝オッズで、1.0を超えると買い続けたときに得になる計算です。行をタップすると右の分析が切り替わります。</p>
     </div>
     <div>
       <div class="card">
@@ -205,51 +206,54 @@ input[type=range]{accent-color:var(--turf);height:44px;width:100%}
   </div></section>
 
   <section class="band" id="backtest"><div class="wrap">
-    <h2>過去検証の結果：JRAでは、オッズを超える情報はまだ無い</h2>
-    <p class="meta" style="margin-top:-6px">2026年11月7日〜12月6日のJRA平地348レース（出走4,826頭）で、このツールと同じ採点式を検証しました。各馬の戦歴はそのレースより前の分だけを使っています。</p>
+    <h2>4年分の過去検証：予測はオッズをわずかに上回った。回収率100%超えは年によってぶれる</h2>
+    <p class="meta" style="margin-top:-6px">JRA平地の2023年1月〜2026年12月6日、13,635レースの結果と、2024年以降9,871レースの最終オッズで検証しました。各馬の戦歴はそのレースの前日までの分だけを使い、2024〜2025年で学習して2026年で判定しています。</p>
     <div class="kpis">
-      <div class="kpi"><b>1.939</b><span>オッズそのままの予測誤差</span></div>
-      <div class="kpi"><b>1.960</b><span>オッズ＋十原則を再学習</span></div>
-      <div class="kpi"><b>2.134</b><span>現行の初期設定（オッズ反映30%）</span></div>
-      <div class="kpi"><b>57.8%</b><span>単勝50倍以上の回収率</span></div>
+      <div class="kpi"><b>−0.005</b><span>2026年の予測誤差の改善（オッズ比）</span></div>
+      <div class="kpi"><b>179%</b><span>2026年 単勝 期待値1以上（243点）</span></div>
+      <div class="kpi"><b>105%</b><span>2025年 同じ買い方（394点）</span></div>
+      <div class="kpi"><b>84〜88%</b><span>2024年 同じ買い方</span></div>
     </div>
     <div class="grid2">
       <div>
         <h3>分かったこと</h3>
         <ul class="laws" style="grid-template-columns:minmax(0,1fr);margin-top:8px">
-          <li><b>十原則は単独なら効く</b><span>能力、適性、厩舎は勝ち馬をよく当てる。ただし、その情報はすでにオッズに織り込まれていた。</span></li>
-          <li><b>再学習しても上乗せは出なかった</b><span>週ごとに抜いて検証すると、十原則を足した方がわずかに悪化（＋0.020、95%区間は−0.003〜＋0.044）。</span></li>
-          <li><b>オッズ反映は高いほど良かった</b><span>30%から100%まで上げるほど予測が正確になった。初期設定の30%は低すぎる。</span></li>
-          <li><b>大穴は割に合わない</b><span>単勝回収率は1〜20倍の馬で約80%、50倍以上で57.8%。☆の穴狙いは控えめに。</span></li>
-          <li><b>1ヶ月では偶然と区別できない</b><span>回収率の数%の差を見抜くには、年単位のレース数が必要。</span></li>
+          <li><b>2年分で学習すると、オッズを上回った</b><span>オッズ＋十原則の学習済みモデルは、どの年で検証しても予測誤差がオッズより小さかった（2026年は−0.0051、95%区間−0.0086〜−0.0014）。1ヶ月のデータでは見えなかった差です。</span></li>
+          <li><b>拾っているのは市場の癖</b><span>前走の着順に市場が反応しすぎる癖と、人気馬がわずかに過小評価される癖。だから能力点は勝率を下げる向きに効きます。</span></li>
+          <li><b>単勝 期待値1以上は、年によって大きくぶれる</b><span>2026年179%、2025年105%、2024年84〜88%。2026年は大きな配当の上位3つを除いても137%でしたが、安定して100%を超えるとはまだ言えません。</span></li>
+          <li><b>穴狙いと3連単は不利</b><span>4年分の単勝回収率は1〜2番人気で約80%、13番人気以下で55%。3連単のフォーメーションはどのモデルでも63〜74%でした。控除率27.5%の壁は券種を変えても越えられません。</span></li>
+          <li><b>使う時の注意</b><span>検証は最終オッズで計算しています。実際に買う時点のオッズとはずれるので、締切直前のオッズで期待値を確かめてください。</span></li>
         </ul>
       </div>
       <div>
-        <h3>オッズ反映率ごとの成績</h3>
-        <table><thead><tr><th>オッズ反映</th><th class="n">予測誤差</th><th class="n">推奨買い目の回収率</th></tr></thead><tbody>
-          <tr><td>30%（初期設定）</td><td class="n">2.134</td><td class="n">74.6%</td></tr>
-          <tr><td>50%</td><td class="n">2.053</td><td class="n">70.7%</td></tr>
-          <tr><td>70%</td><td class="n">1.994</td><td class="n">67.6%</td></tr>
-          <tr><td>90%</td><td class="n">1.953</td><td class="n">69.4%</td></tr>
-          <tr><td>100%</td><td class="n">1.939</td><td class="n">79.9%</td></tr>
+        <h3>単勝人気ごとの回収率（4年・13,635レース）</h3>
+        <table><thead><tr><th>人気</th><th class="n">単勝</th><th class="n">複勝</th></tr></thead><tbody>
+          <tr><td>1番人気</td><td class="n">79.1%</td><td class="n">85.0%</td></tr>
+          <tr><td>2番人気</td><td class="n">80.3%</td><td class="n">83.6%</td></tr>
+          <tr><td>3番人気</td><td class="n">75.4%</td><td class="n">79.5%</td></tr>
+          <tr><td>4〜5番人気</td><td class="n">76.6%</td><td class="n">77.5%</td></tr>
+          <tr><td>6〜8番人気</td><td class="n">76.9%</td><td class="n">75.6%</td></tr>
+          <tr><td>9〜12番人気</td><td class="n">68.8%</td><td class="n">67.1%</td></tr>
+          <tr><td>13番人気以下</td><td class="n">55.1%</td><td class="n">56.3%</td></tr>
         </tbody></table>
-        <h3 style="margin-top:18px">単勝オッズ帯別の回収率</h3>
-        <table><thead><tr><th>単勝オッズ</th><th class="n">頭数</th><th class="n">回収率</th></tr></thead><tbody>
-          <tr><td>1〜3倍未満</td><td class="n">261</td><td class="n">82.0%</td></tr>
-          <tr><td>3〜5倍未満</td><td class="n">385</td><td class="n">78.9%</td></tr>
-          <tr><td>5〜10倍未満</td><td class="n">728</td><td class="n">81.1%</td></tr>
-          <tr><td>10〜20倍未満</td><td class="n">831</td><td class="n">79.5%</td></tr>
-          <tr><td>20〜50倍未満</td><td class="n">977</td><td class="n">70.5%</td></tr>
-          <tr><td>50倍以上</td><td class="n">1,644</td><td class="n">57.8%</td></tr>
+        <h3 style="margin-top:18px">学習済みモデルの買い方別 回収率（2026年）</h3>
+        <table><thead><tr><th>買い方</th><th class="n">回収率</th></tr></thead><tbody>
+          <tr><td>単勝 期待値1以上</td><td class="n">179.4%</td></tr>
+          <tr><td>3連単 穴軸→上位3頭→上位5頭</td><td class="n">108.6%</td></tr>
+          <tr><td>3連複 ◎軸 相手5頭</td><td class="n">82.6%</td></tr>
+          <tr><td>馬単 ◎→○▲△</td><td class="n">80.2%</td></tr>
+          <tr><td>3連単 上位4頭BOX</td><td class="n">72.0%</td></tr>
+          <tr><td>3連単 ◎→相手4頭→相手4頭</td><td class="n">63.4%</td></tr>
         </tbody></table>
       </div>
     </div>
-    <p class="note">予測誤差は勝ち馬に付けた確率の対数損失で、低いほど正確です。パドック、追い切り、当日の馬場傾向は公式データに無いため検証では中立値に固定しています。地方競馬は、地方競馬全国協会のサイトがレース結果ページへの自動アクセスを禁止しているため未検証です。</p>
+    <p class="note">予測誤差は勝ち馬に付けた確率の対数損失で、低いほど正確です。パドック、追い切り、当日の馬場傾向、血統は検証データに無いため中立値で学習しています。地方競馬は、地方競馬全国協会のサイトがレース結果ページへの自動アクセスを禁止しているため未検証で、手動配分モードを使ってください。</p>
   </div></section>
 
   <section class="band" style="background:var(--turf2)"><div class="wrap">
     <h2>十原則とロジック配分</h2>
     <p class="meta" style="margin-top:-6px">スライダーで各原則の重みを変えられます。初期値は能力を軸にした本命型の配分です。</p>
+    <p class="msg" id="sl-note" style="color:var(--ink)"></p>
     <div class="sliders" id="sliders"></div>
     <ul class="laws">
       <li><b>一、強い馬は強い</b><span>近3走を5:3:2で重み付け。着差、前走のメンバーレベル、昇級降級、前走の不利、出走馬との対戦成績まで含めて能力を出す。</span></li>
@@ -273,6 +277,7 @@ const KEY='kamiLogic.v2',RKEY='kamiLogic.rec';
 const LV={'◎':100,'○':75,'△':50,'×':25};
 const RK={S:100,A:82,B:64,C:46};
 const PIL=[['abl','能力'],['agr','末脚'],['apt','適性'],['bld','血統'],['pac','展開'],['jky','騎手'],['trn','厩舎'],['cnd','調子'],['age','年齢季節'],['kin','斤量']];
+const LM={"a": 1.1322, "beta": {"abl": -0.14, "agr": 0.0318, "apt": -0.0264, "bld": 0.0, "pac": 0.0082, "jky": -0.0532, "trn": 0.0009, "cnd": 0.0112, "age": 0.0186, "kin": 0.0193}, "mu": {"abl": 27.819, "agr": 54.153, "apt": 69.423, "bld": 65.0, "pac": 60.682, "jky": 71.455, "trn": 69.038, "cnd": 72.166, "age": 81.677, "kin": 69.958}, "sd": {"abl": 28.514, "agr": 24.175, "apt": 16.535, "bld": 1.0, "pac": 18.675, "jky": 17.477, "trn": 17.18, "cnd": 3.114, "age": 7.482, "kin": 10.376}};// JRA平地2024/1〜2026/12の9,871レースで学習（backtest/model_jra.json）
 const W0={abl:24,agr:8,apt:12,bld:8,pac:12,jky:8,trn:4,cnd:14,age:5,kin:5};
 // 系統の目安: 芝, ダート, 短距離, 中距離, 長距離, 道悪
 const BLOOD={'サンデー瞬発':[92,45,60,90,80,45],'サンデーパワー':[82,60,55,82,86,75],'キングマンボ':[78,75,65,82,75,65],'ロベルト':[72,70,50,76,82,85],'欧州ノーザンD':[76,55,48,76,86,86],'ストームキャット':[66,76,90,60,40,60],'サンデーダート':[55,88,70,75,55,65],'米国ダート型':[55,90,86,66,40,65],'ナスルーラ':[76,65,82,72,50,55],'その他':[65,65,65,65,65,65]};
@@ -286,7 +291,7 @@ const GRP={g1:'基本',g2:'戦歴と相手関係',g3:'適性と血統',g4:'人�
 const KEYS=COLS.map(c=>c[0]);
 const OPT={style:['逃','先','差','追'],sex:['牡','牝','セ'],lvl:['高','普','低'],trouble:['なし','あり'],cls:['同','昇','降'],dist:['◎','○','△','×'],course:['◎','○','△','×'],ground:['◎','○','△','×'],sire:Object.keys(BLOOD),dam:Object.keys(BLOOD),jockey:['S','A','B','C'],swap:['継続','強化','弱化','テン乗り'],trainer:['S','A','B','C'],train:['A','B','C','D'],pad:['5','4','3','2','1'],season:['普通','夏','冬']};
 const DEF={no:'',name:'',odds:10,style:'差',sex:'牡',age:4,form:'',margin:0.5,lvl:'普',trouble:'なし',cls:'同',agari:8,beat:'',dist:'○',course:'○',ground:'○',sire:'その他',dam:'その他',jockey:'B',swap:'継続',trainer:'B',kin:56,bw:0,wk:6,train:'B',pad:'3',season:'普通'};
-const SAMPLE={race:{name:'冬至ステークス',surface:'芝',dist:2500,going:'良',weather:'晴',temp:8,straight:'中',biasx:'フラット',biasy:'フラット',budget:3000,blend:30},horses:[
+const SAMPLE={race:{name:'冬至ステークス',surface:'芝',dist:2500,going:'良',weather:'晴',temp:8,straight:'中',biasx:'フラット',biasy:'フラット',budget:3000,blend:30,mode:'JRA学習済み'},horses:[
 ['1','アカツキノホシ',3.2,'先','牡',4,'1-2-1',-0.2,'高','なし','同',2,'3,5','◎','○','○','サンデー瞬発','欧州ノーザンD','S','継続','S',57,2,5,'A','4','普通'],
 ['2','ミナモトノカゼ',12.5,'逃','牡',5,'4-1-6',0.3,'普','なし','同',6,'','○','◎','△','キングマンボ','サンデー瞬発','A','継続','B',57,-4,6,'B','3','普通'],
 ['3','シロガネリュウ',6.8,'差','牡',4,'2-3-2',0.1,'高','なし','同',1,'7','◎','○','○','サンデーパワー','ロベルト','A','継続','A',57,0,8,'B','4','冬'],
@@ -415,6 +420,7 @@ function simulate(p,groups,iters=20000){
         if(g.kind==='place')return t3.includes(t[0]);
         if(g.kind==='umaren')return (t[0]===a&&t[1]===b)||(t[0]===b&&t[1]===a);
         if(g.kind==='wide')return t3.includes(t[0])&&t3.includes(t[1]);
+        if(g.kind==='tri')return t[0]===a&&t[1]===b&&t[2]===c;
         return t.every(x=>t3.includes(x));
       }))hits[gi]++;
     });
@@ -439,13 +445,23 @@ function compute(){
   const model=ex.map(x=>x/es);
   const odds=hs.map(h=>Math.max(num(h.odds,99),1.01));
   const inv=odds.map(o=>1/o),is=inv.reduce((a,b)=>a+b,0);
-  const b=clamp(num(race.blend,30),0,100)/100;
-  const p=model.map((m,i)=>(1-b)*m+b*inv[i]/is);
+  const jra=race.mode!=='手動配分';
+  let p;
+  if(jra){
+    const z=sc.map((s,i)=>LM.a*Math.log(inv[i]/is)+PIL.reduce((t,[k])=>t+LM.beta[k]*(s[k]-LM.mu[k])/LM.sd[k],0));
+    const zm=Math.max(...z),e=z.map(v=>Math.exp(v-zm)),se=e.reduce((a,c)=>a+c,0);
+    p=e.map(v=>v/se);
+  }else{
+    const b=clamp(num(race.blend,30),0,100)/100;
+    p=model.map((m,i)=>(1-b)*m+b*inv[i]/is);
+  }
   const ev=p.map((x,i)=>x*odds[i]);
   const order=p.map((_,i)=>i).sort((x,y)=>p[y]-p[x]);
   const mo=model.map((_,i)=>i).sort((x,y)=>model[y]-model[x]),mr=new Array(n);mo.forEach((i,r)=>mr[i]=r);
   const pops=odds.map((_,i)=>i).sort((x,y)=>odds[x]-odds[y]).slice(0,3);
-  let danger=pops.find(i=>mr[i]>=4&&i!==order[0]);if(danger===undefined)danger=null;
+  const ratio=i=>p[i]/(inv[i]/is);
+  let danger=jra?pops.filter(i=>i!==order[0]&&ratio(i)<0.8).sort((x,y)=>ratio(x)-ratio(y))[0]:pops.find(i=>mr[i]>=4&&i!==order[0]);
+  if(danger===undefined)danger=null;
   const mk=order.filter(i=>i!==danger);
   const marks=new Array(n).fill('');
   ['◎','○','▲','△','△'].forEach((m,r)=>{if(mk[r]!=null)marks[mk[r]]=m});
@@ -459,7 +475,18 @@ function compute(){
   const groups=[];
   const add=(label,kind,tickets,share,txt)=>{if(tickets.length)groups.push({label,kind,tickets,share,txt})};
   const no=i=>hs[i].no;
-  if(conf==='C'){
+  if(jra){
+    const evs=order.filter(i=>ev[i]>=1);
+    add('単勝 期待値1以上','win',evs.map(i=>[i]),1,evs.map(i=>`${no(i)}（${ev[i].toFixed(2)}）`).join('・'));
+    const ana=order.filter(i=>odds[i]>=10);
+    const axis=ana.length?ana.reduce((a,c)=>ev[c]>ev[a]?c:a):null;
+    if(axis!=null){
+      const top=order.filter(i=>i!==axis),t=[];
+      top.slice(0,3).forEach(x=>top.slice(0,5).forEach(y=>{if(x!==y)t.push([axis,x,y])}));
+      add('参考 3連単 穴軸→上位3頭→上位5頭','tri',t,0,`${no(axis)} → ${top.slice(0,3).map(no).join('・')} → ${top.slice(0,5).map(no).join('・')}`);
+      groups[groups.length-1].ref=true;
+    }
+  }else if(conf==='C'){
     const box=mk.slice(0,4),t=[];
     for(let x=0;x<box.length;x++)for(let y=x+1;y<box.length;y++)t.push([box[x],box[y]]);
     add('ワイドBOX','wide',t,1,box.map(no).join('・')+' BOX');
@@ -475,14 +502,14 @@ function compute(){
     for(let x=0;x<pt.length;x++)for(let y=x+1;y<pt.length;y++)t.push([H,pt[x],pt[y]]);
     add('三連複 ◎軸流し','trio',t,sh.t,`◎${no(H)} 軸 相手 ${pt.map(no).join('・')}`);
   }
-  groups.forEach(g=>{g.per=Math.max(100,Math.floor(budget*g.share/g.tickets.length/100)*100);g.cost=g.per*g.tickets.length});
-  const spent=()=>groups.reduce((a,g)=>a+g.cost,0);
+  groups.forEach(g=>{g.per=g.ref?100:Math.max(100,Math.floor(budget*g.share/g.tickets.length/100)*100);g.cost=g.per*g.tickets.length});
+  const spent=()=>groups.filter(x=>!x.ref).reduce((a,g)=>a+g.cost,0);
   for(let guard=0;spent()>budget&&guard<200;guard++){
-    const gg=groups.filter(x=>x.per>100).sort((a,b)=>b.cost-a.cost)[0];
+    const gg=groups.filter(x=>x.per>100&&!x.ref).sort((a,b)=>b.cost-a.cost)[0];
     if(!gg)break;gg.per-=100;gg.cost=gg.per*gg.tickets.length;
   }
   const sim=simulate(p,groups);
-  return {race,hs,n,pace,g,sc,tot,p,odds,ev,order,mk,marks,star,danger,mr,h2hN,conf,groups,sim,model,budget};
+  return {race,hs,n,pace,g,sc,tot,p,odds,ev,order,mk,marks,star,danger,mr,h2hN,conf,groups,sim,model,budget,jra,mkt:inv.map(v=>v/is)};
 }
 
 function renderRank(){
@@ -534,9 +561,10 @@ function drawRadar(){
 }
 
 function renderBets(){
-  const {groups,sim,budget}=R;
-  $('#bets').innerHTML=groups.map((g,gi)=>`<div class="bet"><b>${esc(g.label)}</b><div class="tk">${esc(g.txt)}</div><div class="row"><span>点数</span><span>${g.tickets.length}点</span></div><div class="row"><span>1点あたり</span><span>${g.per.toLocaleString()}円</span></div><div class="row"><span>小計</span><span>${g.cost.toLocaleString()}円</span></div><div class="row"><span>推定的中率</span><span>${pct(sim.hits[gi])}</span></div></div>`).join('');
-  const total=groups.reduce((s,g)=>s+g.cost,0);
+  const {groups,sim,budget,jra}=R;
+  const skip=jra&&!groups.some(g=>!g.ref)?'<div class="bet"><b>単勝 期待値1以上</b><div class="tk">見送り</div><p class="note" style="margin:4px 0 0">期待値1以上の馬がいません。過去検証では、ここで買わないことが回収率を守りました。</p></div>':'';
+  $('#bets').innerHTML=skip+groups.map((g,gi)=>`<div class="bet"${g.ref?' style="opacity:.8"':''}><b>${esc(g.label)}</b>${g.ref?'<p class="note" style="margin:4px 0 0">予算外・各100円で表示。検証では2025年87.7%、2026年108.6%で未確定</p>':''}<div class="tk">${esc(g.txt)}</div><div class="row"><span>点数</span><span>${g.tickets.length}点</span></div><div class="row"><span>1点あたり</span><span>${g.per.toLocaleString()}円</span></div><div class="row"><span>小計</span><span>${g.cost.toLocaleString()}円</span></div><div class="row"><span>推定的中率</span><span>${pct(sim.hits[gi])}</span></div></div>`).join('');
+  const total=groups.filter(g=>!g.ref).reduce((s,g)=>s+g.cost,0);
   $('#sum').innerHTML=`<span>合計 <b>${total.toLocaleString()}円</b></span><span>予算 <b>${budget.toLocaleString()}円</b></span>${total>budget?'<span class="msg">最低100円単位のため予算を超えています。予算を増やしてください。</span>':''}`;
 }
 
@@ -566,8 +594,12 @@ function verdict(){
     out.push(`1番人気の${nm(fav)}より上に取った。いちばん差がついたのは${d[0]}。`);
   }
   if(star!=null){const bp=rel(star)[0][0];out.push(`☆${nm(star)}は${bp}が光り、オッズ${odds[star].toFixed(1)}倍に対して期待値${ev[star].toFixed(2)}。一発の妙味がある。`)}
-  if(danger!=null)out.push(`消${nm(danger)}は${hs[danger].odds}倍の人気だが、オッズを抜いた純粋な採点では${mr[danger]+1}番手。人気ほどの裏付けがない危険な人気馬として買い目から外した。`);
-  out.push({S:'自信度S。勝負してよいレース。',A:'自信度A。軸は信頼できる。相手を広めに。',B:'自信度B。軸は堅めの複勝で、配当は三連複に託す。',C:'自信度C。混戦で読み切れない。見送りも立派な判断。買うならワイドBOXで小さく。'}[conf]);
+  if(danger!=null)out.push(R.jra?`消${nm(danger)}は${hs[danger].odds}倍の人気だが、学習済みモデルの勝率は市場の評価の${Math.round(p[danger]/R.mkt[danger]*100)}%しかない。人気ほどの裏付けがない危険な人気馬として扱う。`:`消${nm(danger)}は${hs[danger].odds}倍の人気だが、オッズを抜いた純粋な採点では${mr[danger]+1}番手。人気ほどの裏付けがない危険な人気馬として買い目から外した。`);
+  if(R.jra){
+    const evs=R.order.filter(i=>ev[i]>=1);
+    out.push('JRA学習済みモード。2024〜2026年のJRA9,871レースで学習した式で、オッズを土台に十原則で補正した勝率を出している。前走の着順に市場が反応しすぎる癖と、人気馬がわずかに過小評価される癖を拾う。');
+    out.push(evs.length?`期待値1以上の単勝は${evs.map(nm).join('、')}。過去検証ではこの買い方の回収率は2024年84〜88%、2025年105%、2026年137〜179%で、年によるぶれが大きい。`:'期待値1以上の馬はいない。見送りが正解。');
+  }else out.push({S:'自信度S。勝負してよいレース。',A:'自信度A。軸は信頼できる。相手を広めに。',B:'自信度B。軸は堅めの複勝で、配当は三連複に託す。',C:'自信度C。混戦で読み切れない。見送りも立派な判断。買うならワイドBOXで小さく。'}[conf]);
   $('#verdict').innerHTML='<h3>総評</h3>'+out.map(x=>`<p>${esc(x)}</p>`).join('');
   return out;
 }
@@ -591,10 +623,12 @@ function renderEd(){
     return `<td class="${k==='name'?'nm':''}"><input id="${id}" data-i="${i}" data-k="${k}" ${NUMK.includes(k)?'inputmode="decimal"':''} value="${esc(v)}" aria-label="${lab}" style="${WID[k]?'width:'+WID[k]:''}"></td>`;
   }).join('')+`<td><button type="button" class="x" data-del="${i}">削除</button></td></tr>`).join('');
 }
+function syncMode(){const j=st.race.mode!=='手動配分';$('#r-blend').disabled=j;$('#r-blendv').textContent=j?'学習値':st.race.blend+'%';$('#sl-note').textContent=j?'いまはJRA学習済みモードなので、配分は学習した係数で決まり、スライダーは使いません。手動配分モードに切り替えると効きます。':'手動配分モードです。スライダーの配分とオッズ反映の割合で勝率を出します。'}
 function renderStatic(){
   const r=st.race;
-  ['name','surface','dist','going','weather','temp','straight','biasx','biasy','budget','blend'].forEach(k=>{$('#r-'+k).value=r[k]});
+  ['name','surface','dist','going','weather','temp','straight','biasx','biasy','budget','blend','mode'].forEach(k=>{$('#r-'+k).value=r[k]});
   $('#r-blendv').textContent=r.blend+'%';
+  syncMode();
   $('#sliders').innerHTML=PIL.map(([k,n])=>`<label class="sl"><span>${n}</span><input type="range" id="w-${k}" data-w="${k}" min="0" max="50" value="${st.w[k]}"><span id="wv-${k}">${st.w[k]}</span></label>`).join('');
   $('#blood').innerHTML='<thead><tr><th>系統</th><th class="n">芝</th><th class="n">ダート</th><th class="n">短距離</th><th class="n">中距離</th><th class="n">長距離</th><th class="n">道悪</th></tr></thead><tbody>'+Object.entries(BLOOD).map(([k,v])=>`<tr><td>${k}</td>${v.map(x=>`<td class="n">${x}</td>`).join('')}</tr>`).join('')+'</tbody>';
   $('#csv-order').textContent='1行1頭、カンマ区切り。順番：'+COLS.map(c=>c[1]).join(',')+'。足りない列は標準値で補います。';
@@ -618,6 +652,7 @@ $('#race').addEventListener('input',e=>{
   const k=e.target.id.replace(/^r-/,'');if(!(k in st.race)||k==='blendv')return;
   st.race[k]=['dist','budget','blend','temp'].includes(k)?num(e.target.value):e.target.value;
   if(k==='blend')$('#r-blendv').textContent=e.target.value+'%';
+  if(k==='mode')syncMode();
   later();
 });
 $('#race').addEventListener('submit',e=>e.preventDefault());
@@ -647,13 +682,13 @@ $('#csv-in').onclick=()=>{
 $('#copy').onclick=async()=>{
   if(!R)return;
   const {hs,order,marks,p,ev,groups,race,conf}=R;
-  const lines=[`【${race.name}】${race.surface}${race.dist}m ${race.going} ${race.weather}　自信度${conf}`,...order.filter(i=>marks[i]&&marks[i]!=='消').map(i=>`${marks[i]} ${hs[i].no} ${hs[i].name}（勝率${pct(p[i])} 期待値${ev[i].toFixed(2)}）`),'',...groups.map(g=>`${g.label}：${g.txt}　${g.tickets.length}点×${g.per}円`),'',...verdict()];
+  const lines=[`【${race.name}】${race.surface}${race.dist}m ${race.going} ${race.weather}　${race.mode}　自信度${conf}`,...order.filter(i=>marks[i]&&marks[i]!=='消').map(i=>`${marks[i]} ${hs[i].no} ${hs[i].name}（勝率${pct(p[i])} 期待値${ev[i].toFixed(2)}）`),'',...groups.map(g=>`${g.label}：${g.txt}　${g.tickets.length}点×${g.per}円${g.ref?'（参考）':''}`),'',...verdict()];
   try{await navigator.clipboard.writeText(lines.join('\n'));$('#copymsg').textContent='予想をコピーしました。'}
   catch(e){$('#csv').value=lines.join('\n');document.querySelectorAll('details')[2].open=true;$('#copymsg').textContent='コピーが許可されなかったため、出馬表のCSV欄に予想を表示しました。'}
 };
 $('#rec-add').onclick=()=>{
   if(!R)return;const H=R.mk[0];
-  recs.unshift({date:today(),name:R.race.name||'無題',hno:String(R.hs[H].no),hname:R.hs[H].name,inv:R.groups.reduce((a,g)=>a+g.cost,0),res:'',pay:''});
+  recs.unshift({date:today(),name:R.race.name||'無題',hno:String(R.hs[H].no),hname:R.hs[H].name,inv:R.groups.filter(g=>!g.ref).reduce((a,g)=>a+g.cost,0),res:'',pay:''});
   saveRec();renderRec();$('#copymsg').textContent='予想を成績記録に追加しました。レース後に着順と払戻を入れてください。';
 };
 $('#recs').addEventListener('input',e=>{const t=e.target,i=t.dataset.r;if(i==null)return;recs[+i][t.dataset.f]=t.value;saveRec();renderKpi()});

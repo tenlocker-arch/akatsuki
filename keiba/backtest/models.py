@@ -49,7 +49,8 @@ class CLogit:
     def fit(self, races):
         X, M, L, W = tensor(races, self.cols)
         flat = X[M]
-        self.mu, self.sd = flat.mean(0), flat.std(0) + 1e-9
+        self.mu, self.sd = flat.mean(0), flat.std(0)
+        self.sd[self.sd < 1e-6] = 1.0
         Xs = np.where(M[..., None], (X - self.mu) / self.sd, 0)
         k = len(self.cols)
         idx = np.arange(len(W))
@@ -122,6 +123,23 @@ class Market:
         return r["market"]
 
 
+_PRED, _PLACE = {}, {}
+
+
+def pred(model, r):
+    k = (id(model), r["rid"])
+    if k not in _PRED:
+        _PRED[k] = model.predict(r)
+    return _PRED[k]
+
+
+def place_of(model, r):
+    k = (id(model), r["rid"])
+    if k not in _PLACE:
+        _PLACE[k] = place_prob(pred(model, r))
+    return _PLACE[k]
+
+
 def place_prob(p, iters=4000, seed=3):
     """勝率から3着内率をシミュレーション（ツールと同じ考え方）。"""
     rng = np.random.default_rng(seed)
@@ -131,21 +149,21 @@ def place_prob(p, iters=4000, seed=3):
 
 
 def logloss(model, races):
-    return float(np.mean([-math.log(max(model.predict(r)[r["win"]], 1e-12)) for r in races]))
+    return float(np.mean([-math.log(max(pred(model, r)[r["win"]], 1e-12)) for r in races]))
 
 
 def bets(model, races, kind, th):
     """期待値 >= th の馬券を全部100円ずつ買ったときの [レースごとの投資, 回収] を返す。"""
     per = []
     for r in races:
-        p = model.predict(r)
+        p = pred(model, r)
         c = ret = 0
         if kind == "win":
             for i, x in enumerate(r["rows"]):
                 if p[i] * x["odds"] >= th:
                     c += 100; ret += payout(r, "win", [x["no"]])
         else:
-            pp = place_prob(p)
+            pp = place_of(model, r)
             for i, x in enumerate(r["rows"]):
                 if x["fuku"] and pp[i] * x["fuku"][0] >= th:
                     c += 100; ret += payout(r, "place", [x["no"]])

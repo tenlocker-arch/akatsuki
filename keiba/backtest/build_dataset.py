@@ -156,7 +156,7 @@ def main():
         # 格付けは前日までの成績で（同日のレース結果は使わない）
         jrank = rank_table({k: [v[0], v[2]] for k, v in jst.items()}, 30)
         trank = rank_table({k: [v[0], v[2]] for k, v in tst.items()}, 20)
-        day_updates = []
+        day_updates, day_stats = [], []
         for r in by_date[date]:
             flat = "障害" not in r["dir"] and "障" not in r["name"][:2]
             run = [x for x in r["runners"] if x["status"] not in ("取消", "除外")]
@@ -260,12 +260,14 @@ def main():
                     "lead": float(bool(x["corners"]) and x["corners"][0] == 1),
                     "pop": x["pop"], "odds": x.get("odds"), "jockey": x["jockey"], "kin": x["kin"]}))
                 if flat and (x["place"] is not None or x["status"] == "中止"):
-                    j, t = jst[jname(x["jockey"])], tst[jname(x["trainer"])]
-                    for s in (j, t):
-                        s[0] += 1; s[1] += x["place"] == 1; s[2] += bool(x["place"] and x["place"] <= 3)
+                    day_stats.append((jname(x["jockey"]), jname(x["trainer"]), x["place"]))
+        # 当日の結果は、翌日以降の特徴量にだけ反映する（同じ日の別レースに漏らさない）
         for hid, h in day_updates:
             if h["surface"] != "障害":
                 hist[hid].append(h)
+        for jn, tn, place in day_stats:
+            for s in (jst[jn], tst[tn]):
+                s[0] += 1; s[1] += place == 1; s[2] += bool(place and place <= 3)
     pickle.dump({"feats": FEATS, "races": out}, open(OUT, "wb"))
     print("学習用レース", len(out), file=sys.stderr)
 

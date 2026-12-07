@@ -14,7 +14,7 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from models import GBM, PIL_IDX, ALL_IDX, RACES, CLogit, Market, roi_ci  # noqa: E402
+from models import GBM, PIL_IDX, ALL_IDX, RACES, CLogit, Market, pred, roi_ci  # noqa: E402
 
 KEY = {"win": "単勝", "umaren": "馬連", "umatan": "馬単", "trio": "3連複", "tri": "3連単", "wide": "ワイド"}
 ORDERED = {"umatan", "tri"}
@@ -81,7 +81,7 @@ def run(model, races):
     """{(買い方, 絞り込み): [(投資, 回収), ...]} を返す。レースを買わない時は (0, 0)。"""
     acc = {}
     for r in races:
-        p = model.predict(r)
+        p = pred(model, r)
         n = len(r["rows"])
         o = list(np.argsort(-p))
         ev = p * np.array([x["odds"] for x in r["rows"]])

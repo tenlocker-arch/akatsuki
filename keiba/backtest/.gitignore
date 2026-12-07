@@ -3,3 +3,4 @@ data/
 __pycache__/
 crawl.log
 crawl_years.log
+*.log
