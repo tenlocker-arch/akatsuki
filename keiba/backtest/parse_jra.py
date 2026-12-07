@@ -122,6 +122,18 @@ def parse_odds(path):
     return out
 
 
+def parse_fuku(path):
+    """複勝オッズ（下限, 上限）。"""
+    s = open(path, encoding="utf-8").read()
+    out = {}
+    for row in re.findall(r"<tr>(.*?)</tr>", s, re.S):
+        n = re.search(r'<td class="num">(\d+)</td>', row)
+        m = re.search(r'<span class="min">([\d.]+)</span>.*?<span class="max">([\d.]+)</span>', row, re.S)
+        if n and m:
+            out[int(n.group(1))] = (float(m.group(1)), float(m.group(2)))
+    return out
+
+
 def parse_horse(path):
     s = open(path, encoding="utf-8").read()
     prof = {}
