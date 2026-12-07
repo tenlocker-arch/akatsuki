@@ -13,7 +13,7 @@
    PICTURE the live 印 table with win-probability bars beside a pace map of the field
    COLOUR turf green band, white paper, black ink, 印 red as the one accent
    TYPE Dela Gothic One for 印 and title, Zen Kaku Gothic New for text
-   LAYOUT green header with race settings; result and pace map side by side; editor below; phone stacks result first */
+   LAYOUT green header with race conditions; result and pace map side by side; bets; editor; records; phone stacks result first */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b120e);--ink:light-dark(#141414,#eef3ee);--sub:light-dark(#5b665f,#9fb0a5);--turf:light-dark(#0b6b3a,#0f3f27);--turf2:light-dark(#e9f3ec,#13261b);--red:light-dark(#d6131c,#ff5a5f);--rule:light-dark(#d5ddd7,#26382d);--panel:light-dark(#f6f8f6,#111c16);--gold:#c8a227}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
@@ -24,10 +24,11 @@ body{background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New","
 .wrap{max-width:1240px;margin:0 auto}
 .top{background:var(--turf);color:#fff}
 h1{font:400 clamp(30px,4.6vw,48px)/1.05 "Dela Gothic One",sans-serif;letter-spacing:-.01em;margin:0 0 6px;text-wrap:balance}
-.lede{margin:0 0 20px;color:#d7eadf;max-width:62ch}
+.lede{margin:0 0 20px;color:#d7eadf;max-width:66ch}
 .race{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px 14px;align-items:end}
 .race label{display:grid;gap:4px;font-size:13px;color:#d7eadf}
 .race input,.race select{font:16px "Zen Kaku Gothic New",sans-serif;height:44px;padding:0 10px;border:1px solid rgba(255,255,255,.35);border-radius:6px;background:rgba(0,0,0,.18);color:#fff;width:100%}
+.race input[type=range]{padding:0;border:0;background:transparent}
 .race select option{color:#111}
 .race .wide{grid-column:span 2}
 input:focus-visible,select:focus-visible,button:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
@@ -56,11 +57,10 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .ev.hi{color:var(--red)}
 .fig{position:relative;min-height:260px}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%}
-.fig.rad{min-height:300px}
+.fig.rad{min-height:330px}
 svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;font-family:"Zen Kaku Gothic New",sans-serif}
-.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--sub);margin-top:6px}
 .bets{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
-.bet{border:1px solid var(--rule);border-radius:10px;padding:14px;background:var(--panel)}
+.bet{border:1px solid var(--rule);border-radius:10px;padding:14px;background:var(--bg)}
 .bet b{font-size:18px}
 .bet .tk{font:400 18px/1.4 "Dela Gothic One",sans-serif;margin:6px 0;overflow-wrap:anywhere}
 .bet .row{display:flex;justify-content:space-between;gap:8px;font-size:14px;color:var(--sub)}
@@ -68,13 +68,15 @@ svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;font-family:"Zen K
 .sum{display:flex;flex-wrap:wrap;gap:8px 24px;margin-top:12px;font-size:15px}
 .sum b{font-variant-numeric:tabular-nums}
 .verdict{border-left:4px solid var(--red);padding:4px 0 4px 16px;margin-top:20px}
-.verdict p{margin:0 0 8px;max-width:72ch}
+.verdict p{margin:0 0 8px;max-width:74ch}
 .scroll{overflow-x:auto;border:1px solid var(--rule);border-radius:10px}
-.ed{min-width:1180px}
+.ed{min-width:2350px}
 .ed th,.ed td{padding:4px;border-bottom:1px solid var(--rule)}
+.ed th.grp{text-align:center;color:var(--ink);background:var(--turf2);border-left:2px solid var(--bg)}
 .ed input,.ed select{font:16px "Zen Kaku Gothic New",sans-serif;height:40px;width:100%;padding:0 6px;border:1px solid var(--rule);border-radius:5px;background:var(--bg);color:var(--ink)}
-.ed td.nm input{min-width:150px}
 .ed select{min-width:3.6em;padding:0 2px}
+.ed select.l{min-width:8.6em}
+.ed td.nm input{min-width:150px}
 .btns{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
 button{font:700 15px "Zen Kaku Gothic New",sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--turf);background:var(--turf);color:#fff;cursor:pointer}
 button.ghost{background:transparent;color:var(--ink);border-color:var(--rule)}
@@ -83,8 +85,8 @@ button:active{transform:translateY(1px)}
 textarea{width:100%;min-height:140px;font:14px/1.5 ui-monospace,Menlo,monospace;padding:10px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink)}
 details{margin-top:12px}
 summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
-.sliders{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px 28px}
-.sl{display:grid;grid-template-columns:4.5em minmax(0,1fr) 2.5em;align-items:center;gap:10px}
+.sliders{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:4px 28px}
+.sl{display:grid;grid-template-columns:5.5em minmax(0,1fr) 2.5em;align-items:center;gap:10px}
 .sl span:last-child{text-align:right;font-variant-numeric:tabular-nums}
 input[type=range]{accent-color:var(--turf);height:44px;width:100%}
 .laws{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px 28px;margin-top:18px;padding:0;list-style:none}
@@ -93,6 +95,12 @@ input[type=range]{accent-color:var(--turf);height:44px;width:100%}
 .laws span{color:var(--sub);font-size:15px}
 .note{font-size:13px;color:var(--sub);margin-top:10px}
 .msg{font-size:14px;color:var(--red);min-height:1.4em}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px;margin:8px 0 14px}
+.kpi{border-top:2px solid var(--ink);padding-top:6px}
+.kpi b{display:block;font:400 clamp(24px,3vw,32px)/1.1 "Dela Gothic One",sans-serif;font-variant-numeric:tabular-nums}
+.kpi span{font-size:13px;color:var(--sub)}
+.rec input{font:16px "Zen Kaku Gothic New",sans-serif;height:40px;width:7.5em;padding:0 6px;border:1px solid var(--rule);border-radius:5px;background:var(--bg);color:var(--ink)}
+.bt td,.bt th{font-size:14px}
 @media(max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.race .wide{grid-column:auto}th,td{padding:6px 3px}.res table{font-size:14px}.no{width:22px;height:22px;font-size:12px;margin-right:4px}.hide-s{display:none}.mk{font-size:17px}}
 @media(prefers-reduced-motion:no-preference){.bar i{transition:width .45s ease}}
@@ -102,13 +110,17 @@ input[type=range]{accent-color:var(--turf);height:44px;width:100%}
 <header class="band top">
   <div class="wrap">
     <h1>神様ロジック競馬予想</h1>
-    <p class="lede">能力、展開、状態を七つの原則で数値化し、勝率と期待値から印と買い目を出します。出馬表を書き換えると、すべての数字がその場で引き直されます。</p>
+    <p class="lede">能力、相手関係、血統、展開、馬場と天気、厩舎、調子まで十の原則で数値化し、勝率と期待値から印と買い目を出します。どの数字を書き換えても、その場で全部引き直されます。</p>
     <form class="race" id="race" autocomplete="off">
       <label class="wide">レース名<input id="r-name"></label>
       <label>コース<select id="r-surface"><option>芝</option><option>ダート</option></select></label>
       <label>距離(m)<input id="r-dist" type="number" inputmode="numeric" step="100" min="800" max="4000"></label>
       <label>馬場<select id="r-going"><option>良</option><option>稍重</option><option>重</option><option>不良</option></select></label>
+      <label>天気<select id="r-weather"><option>晴</option><option>曇</option><option>雨</option><option>雪</option></select></label>
+      <label>気温(℃)<input id="r-temp" type="number" inputmode="decimal" step="1"></label>
       <label>直線<select id="r-straight"><option>短</option><option>中</option><option>長</option></select></label>
+      <label>内外の傾向<select id="r-biasx"><option>フラット</option><option>内有利</option><option>外有利</option></select></label>
+      <label>前後の傾向<select id="r-biasy"><option>フラット</option><option>前残り</option><option>差し有利</option></select></label>
       <label>予算(円)<input id="r-budget" type="number" inputmode="numeric" step="100" min="100"></label>
       <label>オッズ反映 <output id="r-blendv"></output><input id="r-blend" type="range" min="0" max="60" step="5"></label>
     </form>
@@ -124,7 +136,7 @@ input[type=range]{accent-color:var(--turf);height:44px;width:100%}
         <thead><tr><th class="mk">印</th><th>馬</th><th>勝率</th><th class="n">複勝率</th><th class="n hide-s">単勝</th><th class="n">期待値</th></tr></thead>
         <tbody id="rank"></tbody>
       </table>
-      <p class="note">消＝人気なのに採点の裏付けがない危険な人気馬。期待値＝推定勝率×単勝オッズ。1.0を超えると長く買い続けて得になる計算です。行をタップすると右の分析が切り替わります。</p>
+      <p class="note">消は、人気なのに採点の裏付けがない危険な人気馬です。期待値は推定勝率×単勝オッズで、1.0を超えると買い続けたときに得になる計算です。行をタップすると右の分析が切り替わります。</p>
     </div>
     <div>
       <div class="card">
@@ -132,14 +144,14 @@ input[type=range]{accent-color:var(--turf);height:44px;width:100%}
         <div class="fig"><svg id="pace" role="img" aria-label="隊列予想図"></svg></div>
       </div>
       <div class="card" style="margin-top:16px">
-        <div class="head"><h3 id="rad-title">七原則の採点</h3><span class="meta">赤：選択馬　点線：出走馬平均</span></div>
-        <div class="fig rad"><svg id="radar" role="img" aria-label="七原則レーダー"></svg></div>
+        <div class="head"><h3 id="rad-title">十原則の採点</h3><span class="meta">赤：選択馬　点線：出走馬平均</span></div>
+        <div class="fig rad"><svg id="radar" role="img" aria-label="十原則レーダー"></svg></div>
       </div>
     </div>
   </div></section>
 
   <section class="band" style="background:var(--panel)"><div class="wrap">
-    <div class="head"><h2>推奨買い目</h2><div class="btns" style="margin:0"><button type="button" id="copy">予想をコピー</button></div></div>
+    <div class="head"><h2>推奨買い目</h2><div class="btns" style="margin:0"><button type="button" id="copy">予想をコピー</button><button type="button" class="ghost" id="rec-add">この予想を記録</button></div></div>
     <div class="bets" id="bets"></div>
     <div class="sum" id="sum"></div>
     <div class="msg" id="copymsg" aria-live="polite"></div>
@@ -148,81 +160,124 @@ input[type=range]{accent-color:var(--turf);height:44px;width:100%}
 
   <section class="band"><div class="wrap">
     <h2>出馬表</h2>
-    <p class="meta" style="margin-top:-6px">表示中はサンプルの架空レースです。実際のレースの数字に書き換えてください。入力内容はこのブラウザに保存されます。</p>
-    <div class="scroll"><table class="ed"><thead><tr>
-      <th>番</th><th>馬名</th><th>単勝</th><th>脚質</th><th>近3走</th><th>前走着差</th><th>クラス</th><th>上がり順</th><th>距離</th><th>コース</th><th>道悪</th><th>騎手</th><th>斤量</th><th>体重増減</th><th>間隔(週)</th><th>パドック</th><th></th>
-    </tr></thead><tbody id="ed"></tbody></table></div>
+    <p class="meta" style="margin-top:-6px">表示中はサンプルの架空レースです。実際のレースの数字に書き換えてください。入力内容はこのブラウザに保存されます。表は横にスクロールできます。</p>
+    <div class="scroll"><table class="ed"><thead id="ed-head"></thead><tbody id="ed"></tbody></table></div>
     <div class="btns">
       <button type="button" id="add">馬を追加</button>
       <button type="button" class="ghost" id="undo">元に戻す</button>
       <button type="button" class="ghost" id="clear">全頭クリア</button>
       <button type="button" class="ghost" id="sample">サンプルに戻す</button>
     </div>
-    <p class="note">近3走は新しい順に「1-3-2」。中止や除外は「中」。前走着差は勝った時はマイナス(秒)。距離・コース・道悪は実績を◎○△×で。騎手はS(リーディング上位)からC。パドックは5が絶好。</p>
+    <details>
+      <summary>各項目の入れ方</summary>
+      <table class="bt"><tbody>
+        <tr><th>近3走</th><td>新しい順に「1-3-2」。中止や除外は「中」。</td></tr>
+        <tr><th>着差</th><td>前走で勝ち馬から何秒遅れたか。勝った時はマイナス(2着との差)。</td></tr>
+        <tr><th>前走Lv</th><td>前走の相手関係。重賞好走馬が多い等なら高、低調なメンバーなら低。</td></tr>
+        <tr><th>前走不利</th><td>出遅れ、包まれ、展開不向きなど。ありにすると前走の負けを割り引いて評価します。</td></tr>
+        <tr><th>先着した相手</th><td>過去に先着したことがある今回の出走馬の馬番を「3,7」のように。逆向きは相手側の入力から自動で数えます。</td></tr>
+        <tr><th>距離・コース・道悪</th><td>その条件での実績を◎○△×で。</td></tr>
+        <tr><th>父系統・母父系統</th><td>下の血統表から選択。条件との相性を自動で計算します。</td></tr>
+        <tr><th>騎手・厩舎</th><td>S(リーディング上位)からC。乗替は前走騎手と比べた評価。</td></tr>
+        <tr><th>調教</th><td>最終追い切りの評価。Aが抜群、Dが不安。</td></tr>
+        <tr><th>季節</th><td>夏に強い、冬に強いなど季節の得意不得意。気温と組み合わせて効きます。</td></tr>
+      </tbody></table>
+    </details>
+    <details>
+      <summary>血統表（系統ごとの条件適性の目安）</summary>
+      <div class="scroll"><table class="bt" id="blood"></table></div>
+      <p class="note">一般によく言われる系統の傾向を数値にした目安です。個々の馬の実力を表すものではありません。</p>
+    </details>
     <details>
       <summary>CSVで読み込む・書き出す</summary>
-      <p class="note">1行1頭、カンマ区切り。順番：馬番,馬名,単勝,脚質,近3走,前走着差,クラス(同/昇/降),上がり順,距離,コース,道悪,騎手,斤量,体重増減,間隔,パドック</p>
+      <p class="note" id="csv-order"></p>
       <textarea id="csv" spellcheck="false"></textarea>
       <div class="btns"><button type="button" id="csv-in">CSVを読み込む</button><button type="button" class="ghost" id="csv-out">今の出馬表を書き出す</button></div>
       <div class="msg" id="csvmsg" aria-live="polite"></div>
     </details>
   </div></section>
 
+  <section class="band" style="background:var(--panel)"><div class="wrap">
+    <h2>成績記録と検証</h2>
+    <p class="meta" style="margin-top:-6px">予想を記録し、レース後に着順と払戻を入れると、◎の成績と回収率が積み上がります。ロジックの重みを直すときの根拠になります。</p>
+    <div class="kpis" id="kpis"></div>
+    <div class="scroll"><table class="rec"><thead><tr><th>日付</th><th>レース</th><th>◎</th><th class="n">投資</th><th>着順(1-2-3着)</th><th>払戻(円)</th><th></th></tr></thead><tbody id="recs"></tbody></table></div>
+  </div></section>
+
   <section class="band" style="background:var(--turf2)"><div class="wrap">
-    <h2>七原則とロジック配分</h2>
+    <h2>十原則とロジック配分</h2>
     <p class="meta" style="margin-top:-6px">スライダーで各原則の重みを変えられます。初期値は能力を軸にした本命型の配分です。</p>
     <div class="sliders" id="sliders"></div>
     <ul class="laws">
-      <li><b>一、強い馬は強い</b><span>近3走の着順と着差を新しい順に5:3:2で重み付け。昇級は減点、降級は加点。能力が最大の配分。</span></li>
+      <li><b>一、強い馬は強い</b><span>近3走を5:3:2で重み付け。着差、前走のメンバーレベル、昇級降級、前走の不利、出走馬との対戦成績まで含めて能力を出す。</span></li>
       <li><b>二、上がりは嘘をつかない</b><span>前走の上がり3F順位で末脚の確かさを測る。着順に表れない力を拾う。</span></li>
-      <li><b>三、適性が能力を引き出す</b><span>距離とコースの実績を重視。道悪実績は重・不良の日だけ大きく効く。</span></li>
-      <li><b>四、展開がレースを決める</b><span>逃げ・先行の頭数からペースを読み、脚質と枠と直線の長さで有利不利を出す。単騎逃げは大きく加点。</span></li>
-      <li><b>五、馬七人三</b><span>主役は馬。ただし騎手の腕は確かに効くので一割を配分。</span></li>
-      <li><b>六、当日の気配を見逃さない</b><span>パドック評価、馬体重の増減、レース間隔。大幅増減と長期休み明けは割り引く。</span></li>
-      <li><b>七、買わない勇気</b><span>勝率が割れて読み切れない混戦は自信度C。見送るか、ワイドで小さく遊ぶ。期待値の低い本命は単勝でなく複勝に回す。</span></li>
+      <li><b>三、適性が能力を引き出す</b><span>距離とコースの実績。雨や雪の日は馬場が一段悪くなる前提で、道悪実績の比重を上げる。</span></li>
+      <li><b>四、血は争えない</b><span>父系統と母父系統を7:3で、芝ダート、距離、道悪との相性を計算する。</span></li>
+      <li><b>五、展開がレースを決める</b><span>全頭の脚質からペースを読み、枠、直線の長さ、当日の内外と前後の馬場傾向を重ねる。単騎逃げは加点、外枠同士の逃げ争いは減点。</span></li>
+      <li><b>六、馬七人三</b><span>騎手の腕に加え、乗り替わりの強化弱化を評価する。</span></li>
+      <li><b>七、厩舎の勢い</b><span>調教師の格。仕上げの確かさとして小さく効かせる。</span></li>
+      <li><b>八、当日の気配を見逃さない</b><span>最終追い切り、パドック、馬体重の増減、レース間隔で調子を測る。</span></li>
+      <li><b>九、旬と季節</b><span>4歳と5歳が充実期。夏は牝馬。暑さ寒さの得意不得意を気温と合わせて判定する。</span></li>
+      <li><b>十、買わない勇気</b><span>勝率が割れた混戦は自信度C。見送るかワイドで小さく。期待値の低い本命は単勝でなく複勝に回す。</span></li>
     </ul>
-    <p class="note">勝率は七原則の総合点をソフトマックスで確率に直し、単勝オッズの示す市場確率と配合した推定値です。複勝率と買い目の的中率は、その勝率から着順を2万回シミュレーションした値です。予想は確率の推定であり、的中や利益を保証するものではありません。馬券は余裕資金の範囲で。</p>
+    <p class="note">勝率は十原則の総合点を確率に直し、単勝オッズが示す市場の確率と配合した推定値です。複勝率と買い目の的中率は、その勝率から着順を2万回シミュレーションした値です。重みの初期値は理屈で決めたもので、過去のレース結果で検証したものではありません。予想は確率の推定であり、的中や利益を保証しません。馬券は余裕資金の範囲で。</p>
   </div></section>
 </main>
 
 <script>
 {
-const KEY='kamiLogic.v1';
+const KEY='kamiLogic.v2',RKEY='kamiLogic.rec';
 const LV={'◎':100,'○':75,'△':50,'×':25};
-const JK={S:100,A:82,B:64,C:46};
-const PIL=[['abl','能力'],['agr','末脚'],['apt','適性'],['pac','展開'],['jky','騎手'],['cnd','状態'],['kin','斤量']];
-const W0={abl:30,agr:10,apt:15,pac:15,jky:10,cnd:15,kin:5};
-const COLS=['no','name','odds','style','form','margin','cls','agari','dist','course','ground','jockey','kin','bw','wk','pad'];
-const SAMPLE={race:{name:'冬至ステークス',surface:'芝',dist:2500,going:'良',straight:'中',budget:3000,blend:30},horses:[
-['1','アカツキノホシ',3.2,'先','1-2-1',-0.2,'同',2,'◎','○','○','S',57,2,5,4],
-['2','ミナモトノカゼ',12.5,'逃','4-1-6',0.3,'同',6,'○','◎','△','A',56,-4,6,3],
-['3','シロガネリュウ',6.8,'差','2-3-2',0.1,'同',1,'◎','○','○','A',57,0,8,4],
-['4','ハヤテノツバサ',25,'追','7-5-9',0.8,'同',3,'○','△','◎','B',56,6,4,3],
-['5','クロフネマル',8.4,'先','3-1-4',0.2,'昇',4,'○','○','△','A',57,-2,5,3],
-['6','トキワノヒカリ',45,'差','9-8-11',1.2,'同',7,'△','△','△','C',55,12,10,2],
-['7','ユメノカケハシ',5.1,'差','1-4-3',-0.1,'昇',1,'○','◎','○','S',56,0,6,4],
-['8','カゲロウダンサー',18,'逃','5-2-3',0.4,'同',8,'◎','○','×','B',57,-8,3,3],
-['9','ヤマトノイブキ',60,'追','10-12-8',1.5,'降',5,'△','×','○','C',57,4,26,2],
-['10','ルリイロノソラ',24,'先','2-6-5',0.2,'降',5,'○','△','○','B',55,-2,7,4],
-['11','オボロヅキ',33,'差','6-7-4',0.6,'同',2,'◎','△','△','B',56,0,9,3],
-['12','イナズマジョー',4.4,'先','2-6-5',0.5,'昇',7,'△','○','◎','A',57,4,5,3],
-['13','サクラフブキ',80,'追','12-9-14',2.0,'同',9,'×','△','△','C',54,-12,2,2],
-['14','ホウオウマル',20,'差','4-5-3',0.4,'同',3,'○','○','○','B',56,2,12,3]
-].map(r=>Object.fromEntries(COLS.map((k,i)=>[k,r[i]])))};
+const RK={S:100,A:82,B:64,C:46};
+const PIL=[['abl','能力'],['agr','末脚'],['apt','適性'],['bld','血統'],['pac','展開'],['jky','騎手'],['trn','厩舎'],['cnd','調子'],['age','年齢季節'],['kin','斤量']];
+const W0={abl:24,agr:8,apt:12,bld:8,pac:12,jky:8,trn:4,cnd:14,age:5,kin:5};
+// 系統の目安: 芝, ダート, 短距離, 中距離, 長距離, 道悪
+const BLOOD={'サンデー瞬発':[92,45,60,90,80,45],'サンデーパワー':[82,60,55,82,86,75],'キングマンボ':[78,75,65,82,75,65],'ロベルト':[72,70,50,76,82,85],'欧州ノーザンD':[76,55,48,76,86,86],'ストームキャット':[66,76,90,60,40,60],'米国ミスプロ':[55,90,86,66,40,65],'ナスルーラ':[76,65,82,72,50,55],'その他':[65,65,65,65,65,65]};
+const COLS=[
+['no','番','g1'],['name','馬名','g1'],['odds','単勝','g1'],['style','脚質','g1'],['sex','性','g1'],['age','齢','g1'],
+['form','近3走','g2'],['margin','着差','g2'],['lvl','前走Lv','g2'],['trouble','前走不利','g2'],['cls','クラス','g2'],['agari','上がり順','g2'],['beat','先着した相手','g2'],
+['dist','距離','g3'],['course','コース','g3'],['ground','道悪','g3'],['sire','父系統','g3'],['dam','母父系統','g3'],
+['jockey','騎手','g4'],['swap','乗替','g4'],['trainer','厩舎','g4'],['kin','斤量','g4'],
+['bw','体重増減','g5'],['wk','間隔(週)','g5'],['train','調教','g5'],['pad','パドック','g5'],['season','季節','g5']];
+const GRP={g1:'基本',g2:'戦歴と相手関係',g3:'適性と血統',g4:'人と負担重量',g5:'調子'};
+const KEYS=COLS.map(c=>c[0]);
+const OPT={style:['逃','先','差','追'],sex:['牡','牝','セ'],lvl:['高','普','低'],trouble:['なし','あり'],cls:['同','昇','降'],dist:['◎','○','△','×'],course:['◎','○','△','×'],ground:['◎','○','△','×'],sire:Object.keys(BLOOD),dam:Object.keys(BLOOD),jockey:['S','A','B','C'],swap:['継続','強化','弱化','テン乗り'],trainer:['S','A','B','C'],train:['A','B','C','D'],pad:['5','4','3','2','1'],season:['普通','夏','冬']};
+const DEF={no:'',name:'',odds:10,style:'差',sex:'牡',age:4,form:'',margin:0.5,lvl:'普',trouble:'なし',cls:'同',agari:8,beat:'',dist:'○',course:'○',ground:'○',sire:'その他',dam:'その他',jockey:'B',swap:'継続',trainer:'B',kin:56,bw:0,wk:6,train:'B',pad:'3',season:'普通'};
+const SAMPLE={race:{name:'冬至ステークス',surface:'芝',dist:2500,going:'良',weather:'晴',temp:8,straight:'中',biasx:'フラット',biasy:'フラット',budget:3000,blend:30},horses:[
+['1','アカツキノホシ',3.2,'先','牡',4,'1-2-1',-0.2,'高','なし','同',2,'3,5','◎','○','○','サンデー瞬発','欧州ノーザンD','S','継続','S',57,2,5,'A','4','普通'],
+['2','ミナモトノカゼ',12.5,'逃','牡',5,'4-1-6',0.3,'普','なし','同',6,'','○','◎','△','キングマンボ','サンデー瞬発','A','継続','B',57,-4,6,'B','3','普通'],
+['3','シロガネリュウ',6.8,'差','牡',4,'2-3-2',0.1,'高','なし','同',1,'7','◎','○','○','サンデーパワー','ロベルト','A','継続','A',57,0,8,'B','4','冬'],
+['4','ハヤテノツバサ',25,'追','牡',6,'7-5-9',0.8,'普','あり','同',3,'','○','△','◎','ロベルト','欧州ノーザンD','B','継続','B',57,6,4,'C','3','普通'],
+['5','クロフネマル',8.4,'先','牡',4,'3-1-4',0.2,'普','なし','昇',4,'12','○','○','△','キングマンボ','米国ミスプロ','A','強化','A',57,-2,5,'B','3','普通'],
+['6','トキワノヒカリ',45,'差','牝',6,'9-8-11',1.2,'普','なし','同',7,'','△','△','△','ナスルーラ','サンデー瞬発','C','継続','C',55,12,10,'C','2','夏'],
+['7','ユメノカケハシ',5.1,'差','牝',3,'1-4-3',-0.1,'高','なし','昇',1,'1','○','◎','○','サンデー瞬発','キングマンボ','S','継続','S',54,0,6,'A','4','普通'],
+['8','カゲロウダンサー',18,'逃','牡',5,'5-2-3',0.4,'低','なし','同',8,'','◎','○','×','米国ミスプロ','ナスルーラ','B','弱化','B',57,-8,3,'C','3','普通'],
+['9','ヤマトノイブキ',60,'追','牡',8,'10-12-8',1.5,'普','なし','降',5,'','△','×','○','欧州ノーザンD','ロベルト','C','継続','C',57,4,26,'D','2','冬'],
+['10','ルリイロノソラ',24,'先','牝',5,'2-6-5',0.2,'高','あり','降',5,'14','○','△','○','サンデーパワー','欧州ノーザンD','B','強化','A',55,-2,7,'A','4','冬'],
+['11','オボロヅキ',33,'差','牡',4,'6-7-4',0.6,'普','なし','同',2,'','◎','△','△','ロベルト','サンデー瞬発','B','継続','B',57,0,9,'B','3','普通'],
+['12','イナズマジョー',4.4,'先','牡',3,'2-6-5',0.5,'低','なし','昇',7,'','△','○','◎','ストームキャット','米国ミスプロ','A','テン乗り','A',55,4,5,'C','3','夏'],
+['13','サクラフブキ',80,'追','牝',7,'12-9-14',2.0,'普','なし','同',9,'','×','△','△','ナスルーラ','ストームキャット','C','継続','C',55,-12,2,'D','2','普通'],
+['14','ホウオウマル',20,'差','牡',5,'4-5-3',0.4,'普','なし','同',3,'','○','○','○','キングマンボ','サンデーパワー','B','継続','B',57,2,12,'B','3','普通']
+].map(r=>Object.fromEntries(KEYS.map((k,i)=>[k,r[i]])))};
 
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clamp=(x,a=0,b=100)=>Math.max(a,Math.min(b,x));
-const num=(v,d=0)=>{const n=parseFloat(String(v).replace(/[^\d.\-+]/g,''));return isFinite(n)?n:d};
+const num=(v,d=0)=>{const n=parseFloat(String(v??'').replace(/[^\d.\-+]/g,''));return isFinite(n)?n:d};
 const clone=o=>JSON.parse(JSON.stringify(o));
 const pct=x=>(x*100).toFixed(1)+'%';
+const GO=['良','稍重','重','不良'];
 
 let st=null;
 try{st=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!st||!st.horses)st=clone(SAMPLE);
+st.race=Object.assign({},SAMPLE.race,st.race);
+st.horses=st.horses.map(h=>Object.assign({},DEF,h));
 st.w=Object.assign({},W0,st.w||{});
+let recs=[];try{recs=JSON.parse(localStorage.getItem(RKEY))||[]}catch(e){}
 const hist=[];
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const saveRec=()=>{try{localStorage.setItem(RKEY,JSON.stringify(recs))}catch(e){}};
 const push=()=>{hist.push(JSON.stringify(st));if(hist.length>40)hist.shift()};
 
 function waku(no,n){
@@ -231,7 +286,7 @@ function waku(no,n){
   for(let f=1;f<=8;f++){c+=base+(f>8-extra?1:0);if(no<=c)return f}
   return 8;
 }
-
+function effGoing(r){let i=Math.max(0,GO.indexOf(r.going));if(r.weather==='雨'||r.weather==='雪')i=Math.min(3,i+1);return GO[i]}
 function paceOf(hs){
   const n=hs.length||1,N=hs.filter(h=>h.style==='逃').length,S=hs.filter(h=>h.style==='先').length;
   let p;
@@ -242,46 +297,74 @@ function paceOf(hs){
   return {p,N,S};
 }
 const PACE={ハイ:{逃:40,先:60,差:86,追:80},ミドル:{逃:70,先:82,差:72,追:56},スロー:{逃:92,先:86,差:56,追:40}};
+const nums=s=>String(s??'').split(/[^\d]+/).filter(Boolean);
 
-function score(h,race,pace,n,kinAvg){
+function bloodFit(line,race,g){
+  const b=BLOOD[line]||BLOOD['その他'];
+  const sf=race.surface==='ダート'?b[1]:b[0];
+  const d=num(race.dist,2000),dv=d<=1400?b[2]:d<=2200?b[3]:b[4];
+  if(g==='重'||g==='不良')return sf*0.4+dv*0.35+b[5]*0.25;
+  if(g==='稍重')return sf*0.45+dv*0.4+b[5]*0.15;
+  return sf*0.5+dv*0.5;
+}
+
+function score(h,ctx){
+  const {race,pace,n,kinAvg,g,h2h}=ctx;
+  const trouble=h.trouble==='あり';
   const fs=String(h.form||'').split(/[-ー\/\s,、]+/).filter(Boolean).slice(0,3);
   const wt=[0.5,0.3,0.2];let a=0,ws=0;
-  fs.forEach((f,i)=>{const p=/^\d+$/.test(f)?+f:14;a+=wt[i]*clamp(100-(p-1)*11);ws+=wt[i]});
+  fs.forEach((f,i)=>{let p=/^\d+$/.test(f)?+f:14;if(i===0&&trouble)p=Math.max(1,Math.round(p*0.6));a+=wt[i]*clamp(100-(p-1)*11);ws+=wt[i]});
   let abl=ws?a/ws:45;
-  abl+=clamp(-num(h.margin)*30,-25,15);
+  let m=num(h.margin);if(trouble&&m>0)m*=0.5;
+  abl+=clamp(-m*30,-25,15);
   abl+=h.cls==='昇'?-8:h.cls==='降'?8:0;
+  abl+=h.lvl==='高'?8:h.lvl==='低'?-8:0;
+  abl+=h2h;
   const agr=clamp(100-(num(h.agari,8)-1)*10,30,100);
-  const heavy=race.going==='重'||race.going==='不良',soft=race.going==='稍重';
-  const g=LV[h.ground]??50;
+  const heavy=g==='重'||g==='不良',soft=g==='稍重';
   const gw=heavy?0.3:soft?0.15:0.05;
-  const apt=(LV[h.dist]??50)*(0.6-gw/2)+(LV[h.course]??50)*(0.4-gw/2)+g*gw;
+  const apt=(LV[h.dist]??50)*(0.6-gw/2)+(LV[h.course]??50)*(0.4-gw/2)+(LV[h.ground]??50)*gw;
+  const bld=bloodFit(h.sire,race,g)*0.65+bloodFit(h.dam,race,g)*0.35;
   let pac=PACE[pace.p][h.style]??60;
+  const front=h.style==='逃'||h.style==='先';
   if(h.style==='逃'&&pace.N===1)pac+=12;
   if(race.straight==='長')pac+={逃:-6,先:-2,差:8,追:10}[h.style]||0;
   if(race.straight==='短')pac+={逃:8,先:5,差:-3,追:-10}[h.style]||0;
   if(race.surface==='ダート')pac+={逃:6,先:5,差:-2,追:-6}[h.style]||0;
   const wk=waku(num(h.no,1),n);
-  if(h.style==='逃'||h.style==='先')pac+=wk<=2?5:wk>=7?-5:0;
+  if(front)pac+=wk<=2?5:wk>=7?-5:0;
+  if(h.style==='逃'&&pace.N>=2&&wk>=6)pac-=6;
+  if(race.biasx==='内有利')pac+=wk<=3?8:wk>=6?-6:0;
+  if(race.biasx==='外有利')pac+=wk>=6?8:wk<=3?-6:0;
+  if(race.biasy==='前残り')pac+=front?8:-8;
+  if(race.biasy==='差し有利')pac+=front?-8:8;
+  const jky=(RK[h.jockey]??60)+({継続:3,強化:8,弱化:-8,テン乗り:-3}[h.swap]||0);
+  const trn=RK[h.trainer]??60;
   const bw=num(h.bw),wkS=num(h.wk,6);
   const bwS=bw>=10?55:bw<=-10?45:80-Math.abs(bw)*1.5;
   const wkScore=wkS<=1?55:wkS<=2?66:wkS<=10?86:wkS<=20?70:50;
-  const cnd=(clamp(num(h.pad,3),1,5)*20)*0.45+bwS*0.25+wkScore*0.3;
+  const trS={A:100,B:80,C:60,D:40}[h.train]??70;
+  const cnd=clamp(num(h.pad,3),1,5)*20*0.3+trS*0.3+bwS*0.2+wkScore*0.2;
+  const ag=num(h.age,4),t=num(race.temp,15);
+  let age=ag<=2?70:ag===3?82:ag<=5?90:ag===6?78:ag===7?66:56;
+  if(h.sex==='牝'&&t>=25)age+=8;
+  if(t>=25)age+={夏:12,冬:-10}[h.season]||0;
+  if(t<=10)age+={冬:12,夏:-10}[h.season]||0;
   const kin=clamp(70-(num(h.kin,56)-kinAvg)*8,30,100);
-  return {abl:clamp(abl),agr,apt:clamp(apt),pac:clamp(pac),jky:JK[h.jockey]??60,cnd:clamp(cnd),kin};
+  return {abl:clamp(abl),agr,apt:clamp(apt),bld:clamp(bld),pac:clamp(pac),jky:clamp(jky),trn,cnd:clamp(cnd),age:clamp(age),kin};
 }
 
 function rng(seed){let s=seed>>>0;return()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
-
 function simulate(p,groups,iters=20000){
   const n=p.length,lp=p.map(x=>Math.log(Math.max(x,1e-9))),r=rng(20261207);
-  const top3=new Array(n).fill(0),win=new Array(n).fill(0),hits=groups.map(()=>0);
+  const top3=new Array(n).fill(0),hits=groups.map(()=>0);
   for(let it=0;it<iters;it++){
     let a=-1,b=-1,c=-1,ka=-1e9,kb=-1e9,kc=-1e9;
     for(let i=0;i<n;i++){
       const k=lp[i]-Math.log(-Math.log(r()+1e-12));
       if(k>ka){c=b;kc=kb;b=a;kb=ka;a=i;ka=k}else if(k>kb){c=b;kc=kb;b=i;kb=k}else if(k>kc){c=i;kc=k}
     }
-    win[a]++;top3[a]++;if(b>=0)top3[b]++;if(c>=0)top3[c]++;
+    top3[a]++;if(b>=0)top3[b]++;if(c>=0)top3[c]++;
     const t3=[a,b,c];
     groups.forEach((g,gi)=>{
       if(g.tickets.some(t=>{
@@ -301,20 +384,22 @@ function compute(){
   const race=st.race,hs=st.horses.filter(h=>String(h.name).trim());
   const n=hs.length;
   if(n<2)return null;
-  const pace=paceOf(hs);
+  const pace=paceOf(hs),g=effGoing(race);
   const kinAvg=hs.reduce((s,h)=>s+num(h.kin,56),0)/n;
-  const sc=hs.map(h=>score(h,race,pace,n,kinAvg));
+  const nos=hs.map(h=>String(num(h.no)));
+  const beatBy=hs.map(h=>nums(h.beat).filter(x=>nos.includes(x)&&x!==String(num(h.no))));
+  const h2hN=hs.map((h,i)=>{const me=String(num(h.no));const lost=beatBy.filter((b,j)=>j!==i&&b.includes(me)).length;return {won:beatBy[i].length,lost}});
+  const sc=hs.map((h,i)=>score(h,{race,pace,n,kinAvg,g,h2h:clamp((h2hN[i].won-h2hN[i].lost)*4,-12,12)}));
   const wsum=PIL.reduce((s,[k])=>s+(+st.w[k]||0),0)||1;
   const tot=sc.map(s=>PIL.reduce((t,[k])=>t+s[k]*(+st.w[k]||0),0)/wsum);
   const T=10,mx=Math.max(...tot),ex=tot.map(t=>Math.exp((t-mx)/T)),es=ex.reduce((a,b)=>a+b,0);
   const model=ex.map(x=>x/es);
-  const inv=hs.map(h=>1/Math.max(num(h.odds,99),1.01)),is=inv.reduce((a,b)=>a+b,0);
+  const odds=hs.map(h=>Math.max(num(h.odds,99),1.01));
+  const inv=odds.map(o=>1/o),is=inv.reduce((a,b)=>a+b,0);
   const b=clamp(num(race.blend,30),0,100)/100;
   const p=model.map((m,i)=>(1-b)*m+b*inv[i]/is);
-  const odds=hs.map(h=>Math.max(num(h.odds,99),1.01));
   const ev=p.map((x,i)=>x*odds[i]);
   const order=p.map((_,i)=>i).sort((x,y)=>p[y]-p[x]);
-  const mrank=new Array(n);order.forEach((i,r)=>mrank[i]=r);
   const mo=model.map((_,i)=>i).sort((x,y)=>model[y]-model[x]),mr=new Array(n);mo.forEach((i,r)=>mr[i]=r);
   const pops=odds.map((_,i)=>i).sort((x,y)=>odds[x]-odds[y]).slice(0,3);
   let danger=pops.find(i=>mr[i]>=4&&i!==order[0]);if(danger===undefined)danger=null;
@@ -350,17 +435,18 @@ function compute(){
   groups.forEach(g=>{g.per=Math.max(100,Math.floor(budget*g.share/g.tickets.length/100)*100);g.cost=g.per*g.tickets.length});
   const spent=()=>groups.reduce((a,g)=>a+g.cost,0);
   for(let guard=0;spent()>budget&&guard<200;guard++){
-    const g=groups.filter(x=>x.per>100).sort((a,b)=>b.cost-a.cost)[0];
-    if(!g)break;g.per-=100;g.cost=g.per*g.tickets.length;
+    const gg=groups.filter(x=>x.per>100).sort((a,b)=>b.cost-a.cost)[0];
+    if(!gg)break;gg.per-=100;gg.cost=gg.per*gg.tickets.length;
   }
   const sim=simulate(p,groups);
-  return {race,hs,n,pace,sc,tot,p,odds,ev,order,mrank,marks,star,danger,mr,conf,groups,sim,model,budget};
+  return {race,hs,n,pace,g,sc,tot,p,odds,ev,order,mk,marks,star,danger,mr,h2hN,conf,groups,sim,model,budget};
 }
 
 function renderRank(){
-  const {hs,p,ev,odds,order,marks,sim,conf,race,n,pace}=R;
-  $('#res-title').textContent=(race.name||'予想印')+'の予想印';
-  $('#res-meta').textContent=`${race.surface}${race.dist}m　${race.going}　${n}頭立て　${pace.p}ペース予想`;
+  const {hs,p,ev,odds,order,marks,sim,conf,race,n,pace,g}=R;
+  $('#res-title').textContent=(race.name||'予想')+'の予想印';
+  const gNote=g!==race.going?`（${race.weather}で${g}想定）`:'';
+  $('#res-meta').textContent=`${race.surface}${race.dist}m　${race.going}${gNote}　${race.weather} ${race.temp}℃　${n}頭立て　${pace.p}ペース予想`;
   const c=$('#conf');c.textContent='自信度 '+conf;c.className='conf'+(conf==='C'?' c':'');
   const pm=Math.max(...p);
   $('#rank').innerHTML=order.map(i=>{
@@ -371,7 +457,7 @@ function renderRank(){
 
 function drawPace(){
   const s=$('#pace');if(!R)return;
-  const W=s.clientWidth,H=s.clientHeight,{hs,marks,pace}=R;
+  const W=s.clientWidth,H=s.clientHeight,{hs,marks,pace,race}=R;
   const groups=['逃','先','差','追'].map(k=>hs.map((h,i)=>({h,i})).filter(o=>o.h.style===k).sort((a,b)=>num(a.h.no)-num(b.h.no)));
   const flat=[];groups.forEach((g,gi)=>g.forEach((o,j)=>flat.push({...o,gi,j})));
   const m=30,top=46,bottom=H-34,r=W<520?12:15;
@@ -385,18 +471,19 @@ function drawPace(){
     svg+=`<g style="cursor:pointer" data-i="${o.i}"><circle cx="${o.x}" cy="${o.y}" r="${r}" fill="${red?'var(--red)':mk?'var(--turf)':'var(--bg)'}" stroke="${red?'var(--red)':mk?'var(--turf)':'var(--sub)'}" stroke-width="2"/><text x="${o.x}" y="${o.y+5}" font-size="${r>13?14:12}" font-weight="900" text-anchor="middle" fill="${mk?'#fff':'currentColor'}" style="stroke:none">${esc(o.h.no)}</text>${mk?`<text x="${o.x+r+1}" y="${o.y-r+4}" font-size="13" font-weight="900" fill="${red?'var(--red)':'var(--turf)'}">${mk}</text>`:''}</g>`});
   s.innerHTML=svg;s.style.color='var(--ink)';
   $('#pace-title').textContent=`隊列予想　${pace.p}ペース`;
-  $('#pace-sub').textContent=`逃げ${pace.N}頭　先行${pace.S}頭`;
+  const bias=[race.biasx,race.biasy].filter(x=>x!=='フラット').join('・');
+  $('#pace-sub').textContent=`逃げ${pace.N}頭　先行${pace.S}頭${bias?'　馬場 '+bias:''}`;
 }
 
 function drawRadar(){
   const s=$('#radar');if(!R)return;
   const W=s.clientWidth,H=s.clientHeight,{sc,hs}=R,i=sel;
-  const cx=W/2,cy=H/2+4,rad=Math.min(W/2-58,H/2-34),N=PIL.length;
+  const cx=W/2,cy=H/2+4,rad=Math.min(W/2-70,H/2-38),N=PIL.length;
   const pt=(k,v)=>{const a=-Math.PI/2+k*2*Math.PI/N;return [cx+Math.cos(a)*rad*v/100,cy+Math.sin(a)*rad*v/100]};
   const avg=PIL.map(([key])=>sc.reduce((t,o)=>t+o[key],0)/sc.length);
   let svg='';
   [25,50,75,100].forEach(v=>{svg+=`<polygon points="${PIL.map((_,k)=>pt(k,v).join(',')).join(' ')}" fill="none" stroke="var(--rule)"/>`});
-  PIL.forEach(([key,name],k)=>{const [x,y]=pt(k,100),[lx,ly]=pt(k,118);svg+=`<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="var(--rule)"/><text x="${lx}" y="${ly+5}" font-size="14" text-anchor="middle" fill="currentColor">${name} ${Math.round(sc[i][key])}</text>`});
+  PIL.forEach(([key,name],k)=>{const [x,y]=pt(k,100),[lx,ly]=pt(k,120);const an=Math.abs(lx-cx)<8?'middle':lx<cx?'end':'start';svg+=`<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="var(--rule)"/><text x="${lx}" y="${ly+5}" font-size="14" text-anchor="${an}" fill="currentColor">${name} ${Math.round(sc[i][key])}</text>`});
   svg+=`<polygon points="${avg.map((v,k)=>pt(k,v).join(',')).join(' ')}" fill="none" stroke="var(--sub)" stroke-dasharray="4 4" stroke-width="1.5"/>`;
   svg+=`<polygon points="${PIL.map(([key],k)=>pt(k,sc[i][key]).join(',')).join(' ')}" fill="var(--red)" fill-opacity=".18" stroke="var(--red)" stroke-width="2.5"/>`;
   s.innerHTML=svg;s.style.color='var(--ink)';
@@ -407,28 +494,35 @@ function renderBets(){
   const {groups,sim,budget}=R;
   $('#bets').innerHTML=groups.map((g,gi)=>`<div class="bet"><b>${esc(g.label)}</b><div class="tk">${esc(g.txt)}</div><div class="row"><span>点数</span><span>${g.tickets.length}点</span></div><div class="row"><span>1点あたり</span><span>${g.per.toLocaleString()}円</span></div><div class="row"><span>小計</span><span>${g.cost.toLocaleString()}円</span></div><div class="row"><span>推定的中率</span><span>${pct(sim.hits[gi])}</span></div></div>`).join('');
   const total=groups.reduce((s,g)=>s+g.cost,0);
-  $('#sum').innerHTML=`<span>合計 <b>${total.toLocaleString()}円</b></span><span>予算 <b>${budget.toLocaleString()}円</b></span>${total>budget?'<span class="msg">最低100円単位のため予算を超えています。予算を増やすか相手を絞ってください。</span>':''}<span class="meta">どれか1つ以上当たる確率は券種の重なりがあるため個別の合計より低くなります。</span>`;
+  $('#sum').innerHTML=`<span>合計 <b>${total.toLocaleString()}円</b></span><span>予算 <b>${budget.toLocaleString()}円</b></span>${total>budget?'<span class="msg">最低100円単位のため予算を超えています。予算を増やしてください。</span>':''}`;
 }
 
 function verdict(){
-  const {hs,p,ev,odds,order,marks,star,conf,pace,sc,mrank}=R,nm=i=>`${hs[i].no}${hs[i].name}`;
-  const H=order[0],out=[];
-  let t=`逃げ${pace.N}頭、先行${pace.S}頭で${pace.p}ペースを予想。`;
+  const {hs,p,ev,odds,mk,star,conf,pace,sc,race,g,danger,mr,h2hN}=R,nm=i=>`${hs[i].no}${hs[i].name}`;
+  const H=mk[0],out=[];
+  const avg=k=>sc.reduce((a,o)=>a+o[k],0)/sc.length;
+  const rel=i=>PIL.map(([k,n])=>[n,sc[i][k]-avg(k)]).sort((a,b)=>b[1]-a[1]);
+  let t='';
+  if(g!==race.going)t+=`${race.weather}の予報で馬場は${g}まで悪化すると見て、道悪実績と血統の道悪適性の比重を上げた。`;
+  t+=`逃げ${pace.N}頭、先行${pace.S}頭で${pace.p}ペースを予想。`;
   const lone=hs.findIndex(h=>h.style==='逃');
   if(pace.N===1)t+=`${nm(lone)}の単騎逃げが濃厚で、展開の恩恵は大きい。`;
   else if(pace.p==='ハイ')t+='前が競り合って消耗し、差し・追込に流れが向く。';
   else if(pace.p==='スロー')t+='前が楽をする形で、後ろからでは届きにくい。';
+  if(race.biasy!=='フラット'||race.biasx!=='フラット')t+=`当日の馬場は${[race.biasx,race.biasy].filter(x=>x!=='フラット').join('、')}の傾向で、これも展開点に反映済み。`;
   out.push(t);
-  const top2=PIL.map(([k,n])=>[n,sc[H][k]]).sort((a,b)=>b[1]-a[1]).slice(0,2).map(x=>x[0]);
-  out.push(`◎${nm(H)}は${top2.join('と')}が上位。推定勝率${pct(p[H])}、単勝期待値${ev[H].toFixed(2)}。${ev[H]>=1?'人気でも買う価値がある。':'能力は一番だが妙味は薄く、単勝より軸として使う。'}`);
+  const top2=rel(H).slice(0,2).map(x=>x[0]);
+  let s2=`◎${nm(H)}は${top2.join('と')}が出走馬の中で抜けている。推定勝率${pct(p[H])}、単勝期待値${ev[H].toFixed(2)}。`;
+  if(h2hN[H].won>0)s2+=`今回の相手のうち${h2hN[H].won}頭に先着した実績がある。`;
+  s2+=ev[H]>=1?'人気でも買う価値がある。':'能力は一番だが妙味は薄く、単勝より軸として使う。';
+  out.push(s2);
   const fav=odds.indexOf(Math.min(...odds));
   if(fav===H)out.push('1番人気と評価が一致。強い馬に逆らわないのが王道。');
-  else{
+  else if(fav!==danger){
     const d=PIL.map(([k,n])=>[n,sc[H][k]-sc[fav][k]]).sort((a,b)=>b[1]-a[1])[0];
-    out.push(`1番人気の${nm(fav)}より上に取った。差がついたのは${d[0]}。`);
+    out.push(`1番人気の${nm(fav)}より上に取った。いちばん差がついたのは${d[0]}。`);
   }
-  if(star!=null)out.push(`☆${nm(star)}はオッズ${odds[star].toFixed(1)}倍に対して期待値${ev[star].toFixed(2)}。一発の妙味がある。`);
-  const {danger,mr}=R;
+  if(star!=null){const bp=rel(star)[0][0];out.push(`☆${nm(star)}は${bp}が光り、オッズ${odds[star].toFixed(1)}倍に対して期待値${ev[star].toFixed(2)}。一発の妙味がある。`)}
   if(danger!=null)out.push(`消${nm(danger)}は${hs[danger].odds}倍の人気だが、オッズを抜いた純粋な採点では${mr[danger]+1}番手。人気ほどの裏付けがない危険な人気馬として買い目から外した。`);
   out.push({S:'自信度S。勝負してよいレース。',A:'自信度A。軸は信頼できる。相手を広めに。',B:'自信度B。軸は堅めの複勝で、配当は三連複に託す。',C:'自信度C。混戦で読み切れない。見送りも立派な判断。買うならワイドBOXで小さく。'}[conf]);
   $('#verdict').innerHTML='<h3>総評</h3>'+out.map(x=>`<p>${esc(x)}</p>`).join('');
@@ -437,32 +531,49 @@ function verdict(){
 
 function renderAll(){
   R=compute();
-  if(!R){$('#rank').innerHTML='<tr><td colspan="6">馬名の入った馬を2頭以上入力してください。</td></tr>';$('#bets').innerHTML='';$('#sum').innerHTML='';$('#verdict').innerHTML='';$('#pace').innerHTML='';$('#radar').innerHTML='';return}
-  if(sel==null||sel>=R.n)sel=R.order[0];
+  if(!R){$('#rank').innerHTML='<tr><td colspan="6">馬名の入った馬を2頭以上入力してください。</td></tr>';['#bets','#sum','#verdict','#pace','#radar'].forEach(q=>$(q).innerHTML='');return}
+  if(sel==null||sel>=R.n)sel=R.mk[0];
   renderRank();drawPace();drawRadar();renderBets();verdict();save();
 }
 let tm=0;const later=()=>{clearTimeout(tm);tm=setTimeout(renderAll,160)};
 
-const OPT={style:['逃','先','差','追'],cls:['同','昇','降'],dist:['◎','○','△','×'],course:['◎','○','△','×'],ground:['◎','○','△','×'],jockey:['S','A','B','C'],pad:['5','4','3','2','1']};
+const NUMK=['no','odds','age','margin','agari','kin','bw','wk'];
+const WID={no:'3.2em',odds:'4.6em',age:'3.4em',margin:'4.6em',agari:'4em',kin:'4.4em',bw:'4.6em',wk:'4em',form:'7em',beat:'7em'};
 function renderEd(){
-  $('#ed').innerHTML=st.horses.map((h,i)=>'<tr>'+COLS.map(k=>{
+  const spans=[];COLS.forEach(c=>{const l=spans[spans.length-1];if(l&&l.g===c[2])l.n++;else spans.push({g:c[2],n:1})});
+  $('#ed-head').innerHTML='<tr>'+spans.map(s=>`<th class="grp" colspan="${s.n}">${GRP[s.g]}</th>`).join('')+'<th></th></tr><tr>'+COLS.map(c=>`<th>${c[1]}</th>`).join('')+'<th></th></tr>';
+  $('#ed').innerHTML=st.horses.map((h,i)=>'<tr>'+COLS.map(([k,lab])=>{
     const id=`h${i}-${k}`,v=h[k]??'';
-    if(OPT[k])return `<td><select id="${id}" data-i="${i}" data-k="${k}" aria-label="${k}">${OPT[k].map(o=>`<option${String(v)===o?' selected':''}>${o}</option>`).join('')}</select></td>`;
-    const t=['odds','margin','agari','kin','bw','wk','no'].includes(k)?'inputmode="decimal"':'';
-    return `<td class="${k==='name'?'nm':''}"><input id="${id}" data-i="${i}" data-k="${k}" ${t} value="${esc(v)}" aria-label="${k}" style="${k==='no'?'width:3.2em':['odds','kin','bw','wk','agari','margin'].includes(k)?'width:4.6em':k==='form'?'width:7em':''}"></td>`;
-  }).join('')+`<td><button type="button" class="x" data-del="${i}" aria-label="削除">削除</button></td></tr>`).join('');
+    if(OPT[k])return `<td><select id="${id}" data-i="${i}" data-k="${k}" aria-label="${lab}"${k==='sire'||k==='dam'||k==='swap'?' class="l"':''}>${OPT[k].map(o=>`<option${String(v)===o?' selected':''}>${o}</option>`).join('')}</select></td>`;
+    return `<td class="${k==='name'?'nm':''}"><input id="${id}" data-i="${i}" data-k="${k}" ${NUMK.includes(k)?'inputmode="decimal"':''} value="${esc(v)}" aria-label="${lab}" style="${WID[k]?'width:'+WID[k]:''}"></td>`;
+  }).join('')+`<td><button type="button" class="x" data-del="${i}">削除</button></td></tr>`).join('');
+}
+function renderStatic(){
+  const r=st.race;
+  ['name','surface','dist','going','weather','temp','straight','biasx','biasy','budget','blend'].forEach(k=>{$('#r-'+k).value=r[k]});
+  $('#r-blendv').textContent=r.blend+'%';
+  $('#sliders').innerHTML=PIL.map(([k,n])=>`<label class="sl"><span>${n}</span><input type="range" id="w-${k}" data-w="${k}" min="0" max="50" value="${st.w[k]}"><span id="wv-${k}">${st.w[k]}</span></label>`).join('');
+  $('#blood').innerHTML='<thead><tr><th>系統</th><th class="n">芝</th><th class="n">ダート</th><th class="n">短距離</th><th class="n">中距離</th><th class="n">長距離</th><th class="n">道悪</th></tr></thead><tbody>'+Object.entries(BLOOD).map(([k,v])=>`<tr><td>${k}</td>${v.map(x=>`<td class="n">${x}</td>`).join('')}</tr>`).join('')+'</tbody>';
+  $('#csv-order').textContent='1行1頭、カンマ区切り。順番：'+COLS.map(c=>c[1]).join(',')+'。足りない列は標準値で補います。';
 }
 
-function renderRace(){
-  const r=st.race;
-  $('#r-name').value=r.name||'';$('#r-surface').value=r.surface;$('#r-dist').value=r.dist;$('#r-going').value=r.going;$('#r-straight').value=r.straight;$('#r-budget').value=r.budget;$('#r-blend').value=r.blend;$('#r-blendv').textContent=r.blend+'%';
-  $('#sliders').innerHTML=PIL.map(([k,n])=>`<label class="sl"><span>${n}</span><input type="range" id="w-${k}" data-w="${k}" min="0" max="50" value="${st.w[k]}"><span id="wv-${k}">${st.w[k]}</span></label>`).join('');
+function renderRec(){
+  $('#recs').innerHTML=recs.length?recs.map((r,i)=>`<tr><td>${esc(r.date)}</td><td>${esc(r.name)}</td><td>${esc(r.hno)} ${esc(r.hname)}</td><td class="n">${Number(r.inv).toLocaleString()}円</td><td><input data-r="${i}" data-f="res" value="${esc(r.res)}" placeholder="1-7-3" aria-label="着順"></td><td><input data-r="${i}" data-f="pay" value="${esc(r.pay)}" inputmode="numeric" aria-label="払戻"></td><td><button type="button" class="x" data-rdel="${i}">削除</button></td></tr>`).join(''):'<tr><td colspan="7" class="meta">まだ記録がありません。買い目の横の「この予想を記録」から追加できます。</td></tr>';
+  renderKpi();
 }
+function renderKpi(){
+  const done=recs.filter(r=>nums(r.res).length>=1);
+  const win=done.filter(r=>nums(r.res)[0]===String(num(r.hno))).length;
+  const plc=done.filter(r=>nums(r.res).slice(0,3).includes(String(num(r.hno)))).length;
+  const inv=done.reduce((a,r)=>a+num(r.inv),0),pay=done.reduce((a,r)=>a+num(r.pay),0);
+  const k=[['記録',`${recs.length}件`],['結果入力済み',`${done.length}件`],['◎勝率',done.length?pct(win/done.length):'未集計'],['◎複勝率',done.length?pct(plc/done.length):'未集計'],['回収率',inv?(pay/inv*100).toFixed(0)+'%':'未集計']];
+  $('#kpis').innerHTML=k.map(([a,b])=>`<div class="kpi"><b>${b}</b><span>${a}</span></div>`).join('');
+}
+const today=()=>{const d=new Date();return `${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`};
 
 $('#race').addEventListener('input',e=>{
-  const map={'r-name':'name','r-surface':'surface','r-dist':'dist','r-going':'going','r-straight':'straight','r-budget':'budget','r-blend':'blend'};
-  const k=map[e.target.id];if(!k)return;
-  st.race[k]=['dist','budget','blend'].includes(k)?num(e.target.value):e.target.value;
+  const k=e.target.id.replace(/^r-/,'');if(!(k in st.race)||k==='blendv')return;
+  st.race[k]=['dist','budget','blend','temp'].includes(k)?num(e.target.value):e.target.value;
   if(k==='blend')$('#r-blendv').textContent=e.target.value+'%';
   later();
 });
@@ -472,37 +583,43 @@ $('#ed').addEventListener('focusin',()=>{if(!edPushed){push();edPushed=true}});
 $('#ed').addEventListener('focusout',()=>{edPushed=false});
 $('#ed').addEventListener('input',e=>{const t=e.target,i=+t.dataset.i,k=t.dataset.k;if(!k)return;st.horses[i][k]=t.value;later()});
 $('#ed').addEventListener('click',e=>{const d=e.target.closest('[data-del]');if(!d)return;push();st.horses.splice(+d.dataset.del,1);sel=null;renderEd();renderAll()});
-$('#add').onclick=()=>{push();const n=st.horses.length+1;st.horses.push({no:String(n),name:'',odds:10,style:'差',form:'5-5-5',margin:0.5,cls:'同',agari:5,dist:'○',course:'○',ground:'○',jockey:'B',kin:56,bw:0,wk:5,pad:'3'});renderEd();const el=document.getElementById(`h${n-1}-name`);if(el)el.focus()};
-$('#undo').onclick=()=>{const s=hist.pop();if(!s)return;st=JSON.parse(s);sel=null;renderRace();renderEd();renderAll()};
+$('#add').onclick=()=>{push();const n=st.horses.length+1;st.horses.push(Object.assign({},DEF,{no:String(n),form:'5-5-5'}));renderEd();const el=document.getElementById(`h${n-1}-name`);if(el)el.focus()};
+$('#undo').onclick=()=>{const s=hist.pop();if(!s)return;st=JSON.parse(s);sel=null;renderStatic();renderEd();renderAll()};
 $('#clear').onclick=()=>{push();st.horses=[];sel=null;renderEd();renderAll()};
-$('#sample').onclick=()=>{push();const w=st.w;st=clone(SAMPLE);st.w=w;sel=null;renderRace();renderEd();renderAll()};
+$('#sample').onclick=()=>{push();const w=st.w;st=clone(SAMPLE);st.w=w;sel=null;renderStatic();renderEd();renderAll()};
 $('#sliders').addEventListener('input',e=>{const k=e.target.dataset.w;if(!k)return;st.w[k]=+e.target.value;$('#wv-'+k).textContent=e.target.value;later()});
 $('#rank').addEventListener('click',e=>{const tr=e.target.closest('tr[data-i]');if(!tr)return;sel=+tr.dataset.i;renderRank();drawRadar()});
 $('#pace').addEventListener('click',e=>{const g=e.target.closest('g[data-i]');if(!g)return;sel=+g.dataset.i;renderRank();drawRadar()});
 
-$('#csv-out').onclick=()=>{$('#csv').value=st.horses.map(h=>COLS.map(k=>String(h[k]??'').replace(/,/g,' ')).join(',')).join('\n');$('#csvmsg').textContent='書き出しました。全選択してコピーできます。'};
+$('#csv-out').onclick=()=>{$('#csv').value=st.horses.map(h=>KEYS.map(k=>String(h[k]??'').replace(/,/g,' ')).join(',')).join('\n');$('#csvmsg').textContent='書き出しました。全選択してコピーできます。'};
 $('#csv-in').onclick=()=>{
-  const lines=$('#csv').value.split(/\r?\n/).map(l=>l.trim()).filter(l=>l&&!/^馬番/.test(l));
+  const lines=$('#csv').value.split(/\r?\n/).map(l=>l.trim()).filter(l=>l&&!/^(番|馬番)/.test(l));
   const rows=lines.map(l=>l.split(/[,\t]/).map(x=>x.trim())).filter(c=>c.length>=2);
   if(!rows.length){$('#csvmsg').textContent='読み込める行がありません。';return}
   push();
-  const df={odds:10,style:'差',form:'',margin:0,cls:'同',agari:8,dist:'○',course:'○',ground:'○',jockey:'B',kin:56,bw:0,wk:6,pad:'3'};
-  st.horses=rows.map(c=>Object.fromEntries(COLS.map((k,i)=>[k,c[i]!==undefined&&c[i]!==''?c[i]:(df[k]??'')])));
+  st.horses=rows.map(c=>Object.assign({},DEF,Object.fromEntries(KEYS.map((k,i)=>[k,c[i]]).filter(([,v])=>v!==undefined&&v!==''))));
   sel=null;renderEd();renderAll();$('#csvmsg').textContent=`${rows.length}頭を読み込みました。`;
 };
 
 $('#copy').onclick=async()=>{
   if(!R)return;
   const {hs,order,marks,p,ev,groups,race,conf}=R;
-  const lines=[`【${race.name}】${race.surface}${race.dist}m ${race.going}　自信度${conf}`,...order.filter(i=>marks[i]&&marks[i]!=='消').map(i=>`${marks[i]} ${hs[i].no} ${hs[i].name}（勝率${pct(p[i])} 期待値${ev[i].toFixed(2)}）`),'',...groups.map(g=>`${g.label}：${g.txt}　${g.tickets.length}点×${g.per}円`),'',...verdict()];
+  const lines=[`【${race.name}】${race.surface}${race.dist}m ${race.going} ${race.weather}　自信度${conf}`,...order.filter(i=>marks[i]&&marks[i]!=='消').map(i=>`${marks[i]} ${hs[i].no} ${hs[i].name}（勝率${pct(p[i])} 期待値${ev[i].toFixed(2)}）`),'',...groups.map(g=>`${g.label}：${g.txt}　${g.tickets.length}点×${g.per}円`),'',...verdict()];
   try{await navigator.clipboard.writeText(lines.join('\n'));$('#copymsg').textContent='予想をコピーしました。'}
-  catch(e){$('#csv').value=lines.join('\n');document.querySelector('details').open=true;$('#copymsg').textContent='コピーが許可されなかったため、下のCSV欄に予想を表示しました。'}
+  catch(e){$('#csv').value=lines.join('\n');document.querySelectorAll('details')[2].open=true;$('#copymsg').textContent='コピーが許可されなかったため、出馬表のCSV欄に予想を表示しました。'}
 };
+$('#rec-add').onclick=()=>{
+  if(!R)return;const H=R.mk[0];
+  recs.unshift({date:today(),name:R.race.name||'無題',hno:String(R.hs[H].no),hname:R.hs[H].name,inv:R.groups.reduce((a,g)=>a+g.cost,0),res:'',pay:''});
+  saveRec();renderRec();$('#copymsg').textContent='予想を成績記録に追加しました。レース後に着順と払戻を入れてください。';
+};
+$('#recs').addEventListener('input',e=>{const t=e.target,i=t.dataset.r;if(i==null)return;recs[+i][t.dataset.f]=t.value;saveRec();renderKpi()});
+$('#recs').addEventListener('click',e=>{const d=e.target.closest('[data-rdel]');if(!d)return;recs.splice(+d.dataset.rdel,1);saveRec();renderRec()});
 
 const roP=new ResizeObserver(()=>drawPace());roP.observe($('#pace'));
 const roR=new ResizeObserver(()=>drawRadar());roR.observe($('#radar'));
 window.claude?.hot?.snapshot?.(()=>st);
-renderRace();renderEd();renderAll();
+renderStatic();renderEd();renderAll();renderRec();
 }
 </script>
 </body>
