@@ -11,6 +11,7 @@ JRA公式サイトから、そのレースの出走馬・直前オッズ・馬�
     python3 live.py race 中山 11 [--date 20261212]   # 1レースを計算
     python3 live.py replay 20261206 中京 11    # 過去のレースを当時の情報だけで再現（検証用）
     python3 live.py review                     # 記録した判断の成績（回収率・オッズのずれ）
+    python3 live.py autopilot --until 17:00    # 発走15分前と5分前に自動で計算し続ける（テスト稼働用）
 共通オプション: --th 1.1（買う期待値の下限）  --budget 1000（1レースの予算）
 """
 import argparse
@@ -35,7 +36,11 @@ from parse_jra import VENUES, class_level, parse_race, txt  # noqa: E402
 
 BASE = "https://www.jra.go.jp/JRADB/"
 DATA = os.path.join(HERE, "data")
-LOG = os.path.join(DATA, "live_log.jsonl")
+os.makedirs(DATA, exist_ok=True)
+JST = dt.timezone(dt.timedelta(hours=9))  # コンテナの時計は世界標準時なので、日本時間を明示する
+# 戦歴の状態と判断の記録は、非公開リポジトリ(biz)に保管する（環境が入れ替わっても消えないように）
+STORE = os.environ.get("KEIBA_STORE", "/home/user/biz/side_business/keiba_live")
+LOG = os.path.join(STORE, "live_log.jsonl")
 MODEL = json.load(open(os.path.join(HERE, "model_live.json")))
 VENUE_CODE = {"札幌": "01", "函館": "02", "福島": "03", "新潟": "04", "東京": "05", "中山": "06", "中京": "07",
               "京都": "08", "阪神": "09", "小倉": "10"}
@@ -60,24 +65,35 @@ def live_fetch(page, cname):
 
 # ---------- 一覧 ----------
 def week_races():
-    """今週のオッズ一覧から [{date, venue, R, time, odds_c}] を返す。"""
-    top = live_fetch("accessO.html", "pw15oli00/6D")
-    out = []
-    for dc in sorted(set(re.findall(r"pw15orl10\d{18}/[0-9A-F]{2}", top))):
-        html = live_fetch("accessO.html", dc)
+    """今週の [{date, venue, R, time, name, odds_c}]。発走時刻は出馬表の一覧、オッズへのリンクはオッズ一覧から。"""
+    out = {}
+    top = live_fetch("accessD.html", "pw01dli00/F3")
+    for dc in sorted(set(re.findall(r"pw01drl\d{20}/[0-9A-F]{2}", top))):
+        html = live_fetch("accessD.html", dc)
         date = dc[19:27]
         venue = next((v for v, c in VENUE_CODE.items() if c == dc[9:11]), "")
         for row in re.findall(r"<tr>(.*?)</tr>", html, re.S):
-            m = re.search(r"pw151ou10\d{20}Z/[0-9A-F]{2}", row)
-            if not m:
+            rn = re.search(r'alt="(\d+)レース"', row)
+            if not rn:
                 continue
-            tm = re.search(r'<td class="time">(.*?)</td>', row, re.S)
-            tm = txt(tm.group(1)) if tm else ""
+            tm = txt((re.search(r'<td class="time">(.*?)</td>', row, re.S) or [None, ""])[1])
             hm = re.search(r"(\d+)時(\d+)分", tm)
-            out.append({"date": date, "venue": venue, "R": int(m.group(0)[19:21]), "odds_c": m.group(0),
-                        "time": f"{int(hm.group(1)):02d}:{hm.group(2)}" if hm else tm,
-                        "name": txt((re.search(r'<td class="race_name">(.*?)</td>', row, re.S) or [None, ""])[1])})
-    return out
+            oc = re.search(r"pw151ou\d{22}Z/[0-9A-F]{2}", row)
+            R = int(rn.group(1))
+            out[(date, venue, R)] = {"date": date, "venue": venue, "R": R, "odds_c": oc.group(0) if oc else None,
+                                     "time": f"{int(hm.group(1)):02d}:{hm.group(2)}" if hm else tm,
+                                     "name": txt((re.search(r'<td class="race_name">(.*?)</td>', row, re.S) or [None, ""])[1])}
+    # オッズ一覧からもリンクを拾う（出馬表側に無い時の予備）
+    otop = live_fetch("accessO.html", "pw15oli00/6D")
+    for dc in sorted(set(re.findall(r"pw15orl\d{20}/[0-9A-F]{2}", otop))):
+        html = live_fetch("accessO.html", dc)
+        for oc in set(re.findall(r"pw151ou\d{22}Z/[0-9A-F]{2}", html)):
+            key = (oc[21:29], next((v for v, c in VENUE_CODE.items() if c == oc[9:11]), ""), int(oc[19:21]))
+            if key in out and not out[key]["odds_c"]:
+                out[key]["odds_c"] = oc
+            elif key not in out:
+                out[key] = {"date": key[0], "venue": key[1], "R": key[2], "odds_c": oc, "time": "", "name": ""}
+    return sorted(out.values(), key=lambda x: (x["date"], x["time"], x["venue"]))
 
 
 def result_cnames(date, venue, before_R):
@@ -85,10 +101,10 @@ def result_cnames(date, venue, before_R):
     lst = live_fetch("accessS.html", "pw01sli00/AF")
     code = VENUE_CODE[venue]
     out = []
-    for dc in set(re.findall(r"pw01srl10\d{18}/[0-9A-F]{2}", lst)):
+    for dc in set(re.findall(r"pw01srl\d{20}/[0-9A-F]{2}", lst)):
         if dc[9:11] == code and dc[19:27] == date:
             day = live_fetch("accessS.html", dc)
-            for rc in set(re.findall(r"pw01sde10\d{20}/[0-9A-F]{2}", day)):
+            for rc in set(re.findall(r"pw01sde\d{22}/[0-9A-F]{2}", day)):
                 if rc[9:11] == code and rc[21:29] == date and int(rc[19:21]) < before_R:
                     out.append(rc)
     return sorted(out, key=lambda c: int(c[19:21]))
@@ -135,11 +151,52 @@ def parse_odds_page(s):
             "post": f"{int(tm.group(1)):02d}:{tm.group(2)}" if tm else "", "runners": runners}
 
 
+# ---------- 保管（bizリポジトリ） ----------
+def restore_state():
+    """環境が入れ替わった直後など、手元に state.pkl が無ければ保管先から戻す。"""
+    import gzip
+    gz = os.path.join(STORE, "state.pkl.gz")
+    if not os.path.exists(gz):
+        sys.exit(f"戦歴の状態がありません（{gz}）。")
+    open(os.path.join(DATA, "state.pkl"), "wb").write(gzip.open(gz).read())
+
+
+def save_state(st):
+    import gzip
+    pickle.dump(st, open(os.path.join(DATA, "state.pkl"), "wb"))
+    os.makedirs(STORE, exist_ok=True)
+    with gzip.open(os.path.join(STORE, "state.pkl.gz"), "wb") as f:
+        pickle.dump(st, f)
+
+
+def persist(message):
+    """保管先の変更を、bizリポジトリの作業ブランチにコミットしてプッシュする。失敗しても計算は止めない。"""
+    import subprocess
+    repo = os.path.dirname(os.path.dirname(STORE))
+    try:
+        subprocess.run(["git", "-C", repo, "add", STORE], check=True, capture_output=True)
+        if subprocess.run(["git", "-C", repo, "diff", "--cached", "--quiet"]).returncode == 0:
+            return
+        body = (f"{message}\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n"
+                "Claude-Session: https://claude.ai/code/session_01UKqvspFMVU3U2hS8KudRpA")
+        subprocess.run(["git", "-C", repo, "commit", "-q", "-m", body], check=True, capture_output=True)
+        branch = subprocess.run(["git", "-C", repo, "branch", "--show-current"], capture_output=True, text=True).stdout.strip()
+        for i in range(4):
+            if subprocess.run(["git", "-C", repo, "push", "-q", "-u", "origin", branch], capture_output=True).returncode == 0:
+                return
+            time.sleep(2 ** (i + 1))
+        print("注意：保管先へのプッシュに失敗しました（次回まとめて送ります）", file=sys.stderr)
+    except Exception as e:  # noqa: BLE001
+        print(f"注意：保管に失敗しました: {e}", file=sys.stderr)
+
+
 # ---------- 計算 ----------
 def load_state(date):
     p = os.path.join(DATA, f"state_{date}.pkl")
     if not os.path.exists(p):
         p = os.path.join(DATA, "state.pkl")
+    if not os.path.exists(p):
+        restore_state()
     st = pickle.load(open(p, "rb"))
     if st["last_date"] >= date:
         sys.exit(f"戦歴の状態が {st['last_date']} までの情報を含んでいます。replay には state_{date}.pkl が必要です。")
@@ -242,15 +299,18 @@ def tool_csv(res):
     return "\n".join(out)
 
 
-def log_decision(res, race_meta, picks, th):
+def log_decision(res, race_meta, picks, th, lead=None):
+    os.makedirs(STORE, exist_ok=True)
     with open(LOG, "a", encoding="utf-8") as f:
-        f.write(json.dumps({"logged_at": dt.datetime.now().isoformat(timespec="seconds"), "date": res["race"]["date"],
+        f.write(json.dumps({"logged_at": dt.datetime.now(JST).isoformat(timespec="seconds"), "date": res["race"]["date"],
                             "venue": res["race"]["venue"], "R": race_meta.get("R"), "post": race_meta.get("post"), "th": th,
+                            "lead": lead, "name": res["race"]["name"], "going": res["going"],
+                            "bias": bias_words(res["day_front"], res["day_inner"]),
                             "rows": [{"no": x["no"], "odds": x["odds"], "p": round(x["p"], 5), "ev": round(x["ev"], 4)} for x in res["rows"]],
                             "picks": [x["no"] for x in picks]}, ensure_ascii=False) + "\n")
 
 
-def run_race(odds_c, args, meta=None, replay=False):
+def run_race(odds_c, args, meta=None, replay=False, lead=None):
     html = cached_fetch("accessO.html", odds_c, "odds") if replay else live_fetch("accessO.html", odds_c)
     race = parse_odds_page(html)
     if race["jump"]:
@@ -273,7 +333,7 @@ def run_race(odds_c, args, meta=None, replay=False):
     if args.csv:
         print("\n--- ツールに貼るCSV ---\n" + tool_csv(res))
     if not replay:
-        log_decision(res, meta, picks, args.th)
+        log_decision(res, meta, picks, args.th, lead)
     return res
 
 
@@ -291,21 +351,21 @@ def cmd_update():
     from collections import defaultdict
     sp = os.path.join(DATA, "state.pkl")
     if not os.path.exists(sp):
-        sys.exit("state.pkl がありません。最初は crawl_years.py と build_dataset.py で作ってください。")
+        restore_state()
     st = pickle.load(open(sp, "rb"))
     last = st["last_date"]
     lst = live_fetch("accessS.html", "pw01sli00/AF")
-    days = sorted(d for d in set(re.findall(r"pw01srl10\d{18}/[0-9A-F]{2}", lst)) if d[19:27] > last)
+    days = sorted(d for d in set(re.findall(r"pw01srl\d{20}/[0-9A-F]{2}", lst)) if d[19:27] > last)
     if not days:
         print(f"新しいレース結果はありません（戦歴は {last} まで）。")
         return
-    oldest = min(set(re.findall(r"pw01srl10\d{10}(\d{8})/", lst)))
+    oldest = min(set(re.findall(r"pw01srl\d{12}(\d{8})/", lst)))
     if oldest > last:
         print(f"注意：結果一覧は {oldest} 以降しか載っていないため、{last}〜{oldest} の間が抜けます。")
     by_date = defaultdict(list)
     for d in days:
         html = live_fetch("accessS.html", d)
-        for c in set(re.findall(r"pw01sde10\d{20}/[0-9A-F]{2}", html)):
+        for c in set(re.findall(r"pw01sde\d{22}/[0-9A-F]{2}", html)):
             if c[21:29] == d[19:27]:
                 r = parse_race_html(cached_fetch("accessS.html", c, "race"))
                 if r and r["runners"]:
@@ -327,42 +387,129 @@ def cmd_update():
                 n += 1
         close_day(hist, jst, tst, u, s_)
     st.update(hist=dict(hist), jst=dict(jst), tst=dict(tst), last_date=max(by_date))
-    pickle.dump(st, open(sp, "wb"))
+    save_state(st)
+    persist(f"keiba_live: 戦歴を{st['last_date']}まで更新")
     print(f"{n}レースを取り込みました。戦歴は {st['last_date']} までになりました。")
 
 
-def cmd_review():
-    """記録した判断を、最終オッズと実際の結果で採点する。"""
+def load_logs():
     if not os.path.exists(LOG):
+        return []
+    return [json.loads(l) for l in open(LOG, encoding="utf-8") if l.strip()]
+
+
+def result_of(lg, lst, cache):
+    """記録1件のレース結果。{winner_pay: {馬番: 単勝払戻}, final: {馬番: 最終オッズ}, order: [1着,2着,3着]} か None。"""
+    key = (lg["date"], lg["venue"], lg["R"])
+    if key in cache:
+        return cache[key]
+    code = VENUE_CODE[lg["venue"]]
+    res = None
+    for d in set(re.findall(r"pw01srl\d{20}/[0-9A-F]{2}", lst)):
+        if d[9:11] == code and d[19:27] == lg["date"]:
+            day = live_fetch("accessS.html", d)
+            rc = [c for c in set(re.findall(r"pw01sde\d{22}/[0-9A-F]{2}", day)) if c[9:11] == code and int(c[19:21]) == lg["R"]]
+            if rc:
+                r = parse_race_html(cached_fetch("accessS.html", rc[0], "race"))
+                if r and r["pay"].get("単勝"):
+                    pay = {int(re.findall(r"\d+", c)[0]): y for c, y in r["pay"]["単勝"]}
+                    order = [x["no"] for x in sorted([x for x in r["runners"] if x["place"]], key=lambda x: x["place"])[:3]]
+                    res = {"pay": pay, "final": parse_odds_race(r), "order": order}
+    cache[key] = res
+    return res
+
+
+def cmd_review(write=True):
+    """記録した判断を、最終オッズと実際の結果で採点する。15分前と5分前を分けて集計する。"""
+    logs = load_logs()
+    if not logs:
         print("まだ記録がありません。")
         return
-    from parse_jra import parse_odds
-    logs = [json.loads(l) for l in open(LOG, encoding="utf-8")]
     lst = live_fetch("accessS.html", "pw01sli00/AF")
-    cost = ret = 0
-    drift = []
+    cache, agg, lines = {}, {}, []
     for lg in logs:
-        code = VENUE_CODE[lg["venue"]]
-        days = [d for d in set(re.findall(r"pw01srl10\d{18}/[0-9A-F]{2}", lst)) if d[9:11] == code and d[19:27] == lg["date"]]
-        if not days:
+        rs = result_of(lg, lst, cache)
+        L = lg.get("lead") or 0
+        g = agg.setdefault(L, {"races": 0, "scored": 0, "bets": 0, "ret": 0, "hits": 0, "drift": [], "ev_hi": []})
+        g["races"] += 1
+        if not rs:
             continue
-        day = cached_fetch("accessS.html", days[0], "day")
-        rc = [c for c in set(re.findall(r"pw01sde10\d{20}/[0-9A-F]{2}", day)) if c[9:11] == code and int(c[19:21]) == lg["R"]]
-        if not rc:
-            continue
-        r = parse_race_html(cached_fetch("accessS.html", rc[0], "race"))
-        if not r or not r["pay"].get("単勝"):
-            continue
-        fin = parse_odds_race(r)
+        g["scored"] += 1
         for x in lg["rows"]:
-            if fin.get(x["no"]):
-                drift.append(math.log(fin[x["no"]] / x["odds"]))
+            f = rs["final"].get(x["no"])
+            if f:
+                g["drift"].append(math.log(f / x["odds"]))
+        got = []
         for no in lg["picks"]:
-            cost += 100
-            ret += next((y for c, y in r["pay"]["単勝"] if re.findall(r"\d+", c) == [str(no)]), 0)
-    print(f"採点できた記録 {len(logs)}件中 / 買った単勝 {cost // 100}点 / 回収率 {ret / cost * 100:.1f}%" if cost else "まだ結果の出た買い目がありません。")
-    if drift:
-        print(f"判断時オッズ→最終オッズのずれ（対数の標準偏差）σ={np.std(drift):.3f}、平均 {np.mean(drift):+.3f}（{len(drift)}頭）")
+            y = rs["pay"].get(no, 0)
+            g["bets"] += 1; g["ret"] += y; g["hits"] += y > 0
+            got.append(f"{no}番{'的中 ' + str(y) + '円' if y else '外れ'}")
+        lines.append(f"{lg['date'][4:6]}/{lg['date'][6:]} {lg['venue']}{lg['R']}R {lg.get('name', '')} [{L}分前] "
+                     f"買い目: {'・'.join(map(str, lg['picks'])) or '見送り'} / 着順 {'-'.join(map(str, rs['order']))} / {'、'.join(got) or 'なし'}")
+    out = ["# 神様ロジック テスト稼働 採点", ""]
+    for L in sorted(agg, reverse=True):
+        g = agg[L]
+        roi = f"{g['ret'] / (100 * g['bets']) * 100:.1f}%" if g["bets"] else "買い目なし"
+        dr = f"σ={np.std(g['drift']):.3f}（平均 {np.mean(g['drift']):+.3f}、{len(g['drift'])}頭）" if g["drift"] else "未計測"
+        out.append(f"- {L}分前の判断：{g['scored']}/{g['races']}レース採点、単勝{g['bets']}点・{g['hits']}的中、回収率 {roi}、"
+                   f"判断時→最終オッズのずれ {dr}")
+    out += ["", "## レース別", ""] + [f"- {l}" for l in lines]
+    text = "\n".join(out)
+    print(text)
+    if write:
+        open(os.path.join(STORE, "review.md"), "w", encoding="utf-8").write(text + "\n")
+        persist("keiba_live: テスト稼働の採点を更新")
+
+
+def cmd_autopilot(a):
+    """発走の lead 分前（複数可）に自動で計算し、判断を記録して保管する。--until まで動き続ける。"""
+    leads = sorted({int(x) for x in a.leads.split(",")}, reverse=True)
+    now = dt.datetime.now(JST)
+    until = dt.datetime.strptime(now.strftime("%Y%m%d") + a.until, "%Y%m%d%H:%M").replace(tzinfo=JST)
+    if a.minutes:
+        until = min(until, now + dt.timedelta(minutes=a.minutes))
+    done = {(l["date"], l["venue"], l["R"], l.get("lead")) for l in load_logs()}
+    races, refreshed = [], 0.0
+    print(f"{now:%H:%M} 自動運転を開始（{'・'.join(map(str, leads))}分前に計算、{a.until}まで、買う期待値{a.th}以上）", flush=True)
+    while dt.datetime.now(JST) < until:
+        now = dt.datetime.now(JST)
+        today = now.strftime("%Y%m%d")
+        if time.time() - refreshed > 300:
+            try:
+                races = week_races(); refreshed = time.time()
+            except Exception as e:  # noqa: BLE001
+                print(f"{now:%H:%M} 一覧の取得に失敗: {e}", flush=True)
+        decided = []
+        done |= {(l["date"], l["venue"], l["R"], l.get("lead")) for l in load_logs()}  # 重なって動く回との二重判断を防ぐ
+        for x in races:
+            if x["date"] != today or not re.match(r"\d\d:\d\d", x["time"]):
+                continue
+            post = dt.datetime.strptime(today + x["time"], "%Y%m%d%H:%M").replace(tzinfo=JST)
+            mins = (post - now).total_seconds() / 60
+            for L in leads:
+                key = (today, x["venue"], x["R"], L)
+                if key in done or not (L - 3 < mins <= L):
+                    continue
+                if not x["odds_c"]:
+                    races = week_races(); refreshed = time.time()
+                    x = next((y for y in races if (y["date"], y["venue"], y["R"]) == key[:3]), x)
+                if not x["odds_c"]:
+                    print(f"{now:%H:%M} {x['venue']}{x['R']}R オッズのリンクが見つかりません", flush=True)
+                    continue
+                try:
+                    print(f"\n{now:%H:%M} 【発走{L}分前】", flush=True)
+                    run_race(x["odds_c"], a, x, lead=L)
+                    done.add(key); decided.append(f"{x['venue']}{x['R']}R")
+                except SystemExit as e:
+                    print(f"{now:%H:%M} {x['venue']}{x['R']}R 計算できません: {e}", flush=True); done.add(key)
+                except Exception as e:  # noqa: BLE001
+                    print(f"{now:%H:%M} {x['venue']}{x['R']}R 失敗（次の確認で再試行）: {type(e).__name__} {e}", flush=True)
+                sys.stdout.flush()
+        if decided:
+            persist(f"keiba_live: {today} {'・'.join(decided)} の判断を記録")
+        time.sleep(20)
+    persist(f"keiba_live: 自動運転 {a.until} まで終了")
+    print(f"{dt.datetime.now(JST):%H:%M} 自動運転を終了", flush=True)
 
 
 def parse_odds_race(r):
@@ -381,7 +528,7 @@ def parse_odds_race(r):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=["update", "list", "now", "race", "replay", "review"])
+    ap.add_argument("cmd", choices=["update", "list", "now", "race", "replay", "review", "autopilot"])
     ap.add_argument("args", nargs="*")
     ap.add_argument("--th", type=float, default=MODEL.get("threshold", 1.1))
     ap.add_argument("--budget", type=int, default=1000)
@@ -390,6 +537,9 @@ def main():
     ap.add_argument("--going")
     ap.add_argument("--weather")
     ap.add_argument("--csv", action="store_true")
+    ap.add_argument("--leads", default="15,5", help="autopilot: 発走の何分前に計算するか（カンマ区切り）")
+    ap.add_argument("--until", default="17:00", help="autopilot: 何時まで動くか（日本時間 HH:MM）")
+    ap.add_argument("--minutes", type=int, default=0, help="autopilot: 長くても何分で止めるか")
     a = ap.parse_args()
     if a.cmd == "update":
         cmd_update()
@@ -397,13 +547,13 @@ def main():
         for x in week_races():
             print(f"{x['date']} {x['venue']}{x['R']:>2}R {x['time']:>6}  {x['name']}")
     elif a.cmd == "now":
-        now = dt.datetime.now()
+        now = dt.datetime.now(JST)
         today = now.strftime("%Y%m%d")
         todo = []
         for x in week_races():
             if x["date"] != today or not re.match(r"\d\d:\d\d", x["time"]):
                 continue
-            post = dt.datetime.strptime(today + x["time"], "%Y%m%d%H:%M")
+            post = dt.datetime.strptime(today + x["time"], "%Y%m%d%H:%M").replace(tzinfo=JST)
             if dt.timedelta(0) <= post - now <= dt.timedelta(minutes=a.within):
                 todo.append(x)
         if not todo:
@@ -427,6 +577,8 @@ def main():
         run_race(f"{c.group(1)}/{c.group(2)}", a, replay=True)
     elif a.cmd == "review":
         cmd_review()
+    elif a.cmd == "autopilot":
+        cmd_autopilot(a)
 
 
 if __name__ == "__main__":

@@ -15,7 +15,6 @@ import sys
 from collections import defaultdict
 
 import numpy as np
-from scipy.optimize import minimize
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "data")
@@ -355,6 +354,7 @@ def from_weights(w, T=10.0):
 
 
 def fit(data, b_fixed=None, init=None):
+    from scipy.optimize import minimize  # 直前計算(live.py)では使わないので、ここで読み込む
     x0 = np.r_[init if init is not None else from_weights(W0), 0.3 if b_fixed is None else b_fixed]
     bounds = [(0, 0.5)] * len(PIL) + ([(0.0, 1.0)] if b_fixed is None else [(b_fixed, b_fixed)])
     best = None
@@ -474,6 +474,7 @@ FOLDS = [("20261107", "20261108"), ("20261114", "20261115"), ("20261121", "20261
 
 def cross_validate(d, seed=1):
     import random
+    from scipy.optimize import minimize
     Xall = np.vstack([R["X"] for R in d])
     mu, sd = Xall.mean(0), Xall.std(0) + 1e-9
     cols = list(range(len(PIL)))
