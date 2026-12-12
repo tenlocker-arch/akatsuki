@@ -394,10 +394,18 @@ def cmd_update():
     print(f"{n}レースを取り込みました。戦歴は {st['last_date']} までになりました。")
 
 
-def load_logs():
+def load_logs(unique=False):
     if not os.path.exists(LOG):
         return []
-    return [json.loads(l) for l in open(LOG, encoding="utf-8") if l.strip()]
+    logs = [json.loads(l) for l in open(LOG, encoding="utf-8") if l.strip()]
+    if unique:  # 同じレース・同じ時点の判断が重なって記録された時は、最初の1件だけを使う
+        seen, out = set(), []
+        for l in logs:
+            k = (l["date"], l["venue"], l["R"], l.get("lead"))
+            if k not in seen:
+                seen.add(k); out.append(l)
+        logs = out
+    return logs
 
 
 def result_of(lg, lst, cache):
@@ -423,7 +431,7 @@ def result_of(lg, lst, cache):
 
 def cmd_review(write=True):
     """記録した判断を、最終オッズと実際の結果で採点する。15分前と5分前を分けて集計する。"""
-    logs = load_logs()
+    logs = load_logs(unique=True)
     if not logs:
         print("まだ記録がありません。")
         return
@@ -498,7 +506,13 @@ def cmd_autopilot(a):
                 if not x["odds_c"]:
                     print(f"{now:%H:%M} {x['venue']}{x['R']}R オッズのリンクが見つかりません", flush=True)
                     continue
+                import fcntl
+                lock = open(os.path.join(DATA, ".autopilot.lock"), "w")
+                fcntl.flock(lock, fcntl.LOCK_EX)  # 重なって動く回が同じレースを同時に判断しないよう、判断は1つずつ
                 try:
+                    if key in {(l["date"], l["venue"], l["R"], l.get("lead")) for l in load_logs()}:
+                        done.add(key)
+                        continue
                     print(f"\n{now:%H:%M} 【発走{L}分前】", flush=True)
                     run_race(x["odds_c"], a, x, lead=L)
                     done.add(key); decided.append(f"{x['venue']}{x['R']}R")
@@ -506,6 +520,9 @@ def cmd_autopilot(a):
                     print(f"{now:%H:%M} {x['venue']}{x['R']}R 計算できません: {e}", flush=True); done.add(key)
                 except Exception as e:  # noqa: BLE001
                     print(f"{now:%H:%M} {x['venue']}{x['R']}R 失敗（次の確認で再試行）: {type(e).__name__} {e}", flush=True)
+                finally:
+                    fcntl.flock(lock, fcntl.LOCK_UN)
+                    lock.close()
                 sys.stdout.flush()
         if decided:
             persist(f"keiba_live: {today} {'・'.join(decided)} の判断を記録")
