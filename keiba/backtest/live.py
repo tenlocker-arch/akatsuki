@@ -76,9 +76,9 @@ def week_races():
             rn = re.search(r'alt="(\d+)レース"', row)
             if not rn:
                 continue
-            tm = txt((re.search(r'<td class="time">(.*?)</td>', row, re.S) or [None, ""])[1])
+            tm = txt((re.search(r'<td class="time[^"]*">(.*?)</td>', row, re.S) or [None, ""])[1])
             hm = re.search(r"(\d+)時(\d+)分", tm)
-            oc = re.search(r"pw151ou\d{22}Z/[0-9A-F]{2}", row)
+            oc = re.search(r"pw151ou[0-9A-Z]{2}\d{20}Z/[0-9A-F]{2}", row)
             R = int(rn.group(1))
             out[(date, venue, R)] = {"date": date, "venue": venue, "R": R, "odds_c": oc.group(0) if oc else None,
                                      "time": f"{int(hm.group(1)):02d}:{hm.group(2)}" if hm else tm,
@@ -87,7 +87,7 @@ def week_races():
     otop = live_fetch("accessO.html", "pw15oli00/6D")
     for dc in sorted(set(re.findall(r"pw15orl\d{20}/[0-9A-F]{2}", otop))):
         html = live_fetch("accessO.html", dc)
-        for oc in set(re.findall(r"pw151ou\d{22}Z/[0-9A-F]{2}", html)):
+        for oc in set(re.findall(r"pw151ou[0-9A-Z]{2}\d{20}Z/[0-9A-F]{2}", html)):
             key = (oc[21:29], next((v for v, c in VENUE_CODE.items() if c == oc[9:11]), ""), int(oc[19:21]))
             if key in out and not out[key]["odds_c"]:
                 out[key]["odds_c"] = oc
@@ -246,7 +246,9 @@ def analyze(race, prior_results, st, going=None, weather=None):
     fb = bias.get((race["venue"], race["surface"]), [[], []])
     return {"race": r, "rows": rows, "notes": notes, "X": X, "going": g, "weather": w,
             "day_front": (sum(fb[0]) / (len(fb[0]) + 2)) if fb[0] else 0.0,
-            "day_inner": (sum(fb[1]) / (len(fb[1]) + 2)) if fb[1] else 0.0, "n_prior": len(prior_results)}
+            "day_inner": (sum(fb[1]) / (len(fb[1]) + 2)) if fb[1] else 0.0, "n_prior": len(prior_results),
+            # 表示用の傾向は、ならす前の平均で判定する（先のレースが少ない時に「差し有利」と誤表示しないため）
+            "bias": bias_words(float(np.mean(fb[0])), float(np.mean(fb[1])) if fb[1] else 0.0) if fb[0] else "先のレースなし"}
 
 
 def bias_words(front, inner):
@@ -269,7 +271,7 @@ def report(res, th, budget, race_meta):
     r = res["race"]
     print(f"\n■ {r['date'][4:6]}/{r['date'][6:]} {r['venue']}{race_meta.get('R', '')}R {r['name']}  "
           f"{r['surface']}{r['dist']}m {res['going']} {res['weather'] or ''}  発走 {race_meta.get('post', '')}")
-    print(f"  当日の傾向（先の{res['n_prior']}レースから）：{bias_words(res['day_front'], res['day_inner'])}")
+    print(f"  当日の傾向（先の{res['n_prior']}レースから）：{res['bias']}")
     for n in res["notes"]:
         print("  注意：" + n)
     print("   馬番 馬名               単勝    市場  モデル  期待値  馬体重")
@@ -305,7 +307,7 @@ def log_decision(res, race_meta, picks, th, lead=None):
         f.write(json.dumps({"logged_at": dt.datetime.now(JST).isoformat(timespec="seconds"), "date": res["race"]["date"],
                             "venue": res["race"]["venue"], "R": race_meta.get("R"), "post": race_meta.get("post"), "th": th,
                             "lead": lead, "name": res["race"]["name"], "going": res["going"],
-                            "bias": bias_words(res["day_front"], res["day_inner"]),
+                            "bias": res["bias"],
                             "rows": [{"no": x["no"], "odds": x["odds"], "p": round(x["p"], 5), "ev": round(x["ev"], 4)} for x in res["rows"]],
                             "picks": [x["no"] for x in picks]}, ensure_ascii=False) + "\n")
 
