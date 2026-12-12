@@ -147,7 +147,8 @@ def parse_odds_page(s):
                         "status": "" if o and o[0].isdigit() else (o or "取消")})
     return {"date": date, "venue": venue, "R": int(rno.group(1)) if rno else 0, "name": name, "cls": cls_txt,
             "lvl": class_level(cls_txt + name, galt), "dist": dist, "dir": detail,
-            "surface": "芝" if detail.startswith("芝") else "ダート", "jump": "障害" in ctext or "障" in detail,
+            "surface": "芝" if detail.startswith("芝") else "ダート",
+            "jump": "障害" in ctext or "障" in detail or "障害" in name or "障害" in cls_txt,  # レース名でも判定する
             "post": f"{int(tm.group(1)):02d}:{tm.group(2)}" if tm else "", "runners": runners}
 
 
@@ -248,7 +249,8 @@ def analyze(race, prior_results, st, going=None, weather=None):
             "day_front": (sum(fb[0]) / (len(fb[0]) + 2)) if fb[0] else 0.0,
             "day_inner": (sum(fb[1]) / (len(fb[1]) + 2)) if fb[1] else 0.0, "n_prior": len(prior_results),
             # 表示用の傾向は、ならす前の平均で判定する（先のレースが少ない時に「差し有利」と誤表示しないため）
-            "bias": bias_words(float(np.mean(fb[0])), float(np.mean(fb[1])) if fb[1] else 0.0) if fb[0] else "先のレースなし"}
+            "bias": bias_words(float(np.mean(fb[0])), float(np.mean(fb[1])) if fb[1] else 0.0) if fb[0]
+            else ("同じコース（芝・ダート）の先のレースなし" if prior_results else "先のレースなし")}
 
 
 def bias_words(front, inner):
@@ -339,6 +341,19 @@ def run_race(odds_c, args, meta=None, replay=False, lead=None):
     return res
 
 
+def fetch_result(c):
+    """結果ページを読む。保存済みの版に払戻金が無ければ（着順速報の版）、取り直して保存し直す。"""
+    r = parse_race_html(cached_fetch("accessS.html", c, "race"))
+    if not r or not r["pay"].get("単勝"):
+        from crawl_jra import path_for
+        html = live_fetch("accessS.html", c)
+        r2 = parse_race_html(html)
+        if r2 and r2["pay"].get("単勝"):
+            open(path_for("race", c), "w", encoding="utf-8").write(html)
+            r = r2
+    return r
+
+
 def parse_race_html(html):
     tmp = os.path.join(DATA, "_tmp_race.html")
     open(tmp, "w", encoding="utf-8").write(html)
@@ -369,7 +384,7 @@ def cmd_update():
         html = live_fetch("accessS.html", d)
         for c in set(re.findall(r"pw01sde\d{22}/[0-9A-F]{2}", html)):
             if c[21:29] == d[19:27]:
-                r = parse_race_html(cached_fetch("accessS.html", c, "race"))
+                r = fetch_result(c)  # 当日の自動運転で保存した速報の版は、確定した版に取り直す
                 if r and r["runners"]:
                     od = parse_odds_race(r)  # 戦歴に最終オッズも残す（学習データと同じ形にそろえる）
                     for x in r["runners"]:
@@ -420,7 +435,7 @@ def result_of(lg, lst, cache):
             day = live_fetch("accessS.html", d)
             rc = [c for c in set(re.findall(r"pw01sde\d{22}/[0-9A-F]{2}", day)) if c[9:11] == code and int(c[19:21]) == lg["R"]]
             if rc:
-                r = parse_race_html(cached_fetch("accessS.html", rc[0], "race"))
+                r = fetch_result(rc[0])
                 if r and r["pay"].get("単勝"):
                     pay = {int(re.findall(r"\d+", c)[0]): y for c, y in r["pay"]["単勝"]}
                     order = [x["no"] for x in sorted([x for x in r["runners"] if x["place"]], key=lambda x: x["place"])[:3]]
@@ -438,6 +453,8 @@ def cmd_review(write=True):
     lst = live_fetch("accessS.html", "pw01sli00/AF")
     cache, agg, lines = {}, {}, []
     for lg in logs:
+        if "障害" in lg.get("name", ""):  # 障害レースは対象外（12/12の阪神4Rは判定漏れで計算していた）
+            continue
         rs = result_of(lg, lst, cache)
         L = lg.get("lead") or 0
         g = agg.setdefault(L, {"races": 0, "scored": 0, "bets": 0, "ret": 0, "hits": 0, "drift": [], "ev_hi": []})

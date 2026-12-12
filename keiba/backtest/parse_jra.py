@@ -101,8 +101,8 @@ def parse_race(path):
         })
     pay = {}
     ra = s[s.find('class="refund_area'):]
-    for dt, dd in re.findall(r"<dt>(.*?)</dt>\s*<dd>(.*?)</dd>", ra, re.S):
-        lines = re.findall(r'<div class="num">(.*?)</div>\s*<div class="yen">([\d,]+)', dd, re.S)
+    for dt, dd in re.findall(r"<dt[^>]*>(.*?)</dt>\s*<dd[^>]*>(.*?)</dd>", ra, re.S):
+        lines = re.findall(r'<div class="num"[^>]*>(.*?)</div>\s*<div class="yen"[^>]*>([\d,]+)', dd, re.S)
         pay[txt(dt)] = [[txt(a), int(b.replace(",", ""))] for a, b in lines]
     return {"rid": rid, "cname": cname, "date": date, "venue": venue, "weather": weather, "surface": surface,
             "going": going, "dist": dist, "dir": detail, "name": name, "cls": cls_txt, "lvl": lvl,
@@ -136,7 +136,7 @@ def parse_fuku(path):
 def parse_horse(path):
     s = open(path, encoding="utf-8").read()
     prof = {}
-    for dt, dd in re.findall(r"<dt>(.*?)</dt>\s*<dd>(.*?)</dd>", s[s.find('class="profile'):s.find('id="race_unit"')], re.S):
+    for dt, dd in re.findall(r"<dt[^>]*>(.*?)</dt>\s*<dd[^>]*>(.*?)</dd>", s[s.find('class="profile'):s.find('id="race_unit"')], re.S):
         prof[txt(dt)] = txt(dd).replace("産駒", "").strip()
     unit = s[s.find('id="race_unit"'):]
     body = unit[unit.find("<tbody"):unit.find("</tbody>")]
