@@ -43,8 +43,7 @@ def class_level(name, grade_alt=""):
 
 def parse_race(path):
     s = open(path, encoding="utf-8").read()
-    m = re.search(r"pw01sde10(\d{2})(\d{4})(\d{2})(\d{2})(\d{2})(\d{8})/", s[s.find("race-num"):] if "race-num" in s else s)
-    cur = re.search(r'<li class="current">\s*<a href="/JRADB/accessS\.html\?CNAME=(pw01sde10\d{20}/[0-9A-F]{2})', s)
+    cur = re.search(r'<li class="current">\s*<a href="/JRADB/accessS\.html\?CNAME=(pw01sde[0-9A-Z]{2}\d{20}/[0-9A-F]{2})', s)
     if not cur:
         return None
     cname = cur.group(1)
@@ -73,7 +72,7 @@ def parse_race(path):
     name = txt((re.search(r'<span class="race_name">(.*?)</span>\s*</span>', head, re.S) or [None, ""])[1]) or cls_txt
     galt = (re.search(r'class="grade_icon lg"><img[^>]*alt="([^"]*)"', head) or [None, ""])[1]
     lvl = class_level(cls_txt + name, galt)
-    odds_c = (re.search(r"pw151ou10\d{20}Z/[0-9A-F]{2}", s) or [None])[0]
+    odds_c = (re.search(r"pw151ou[0-9A-Z]{2}\d{20}Z/[0-9A-F]{2}", s) or [None])[0]
 
     body = s[s.find("<tbody"):s.find("</tbody>")]
     runners = []
@@ -149,7 +148,7 @@ def parse_horse(path):
         d = re.match(r"(\d{4})年(\d{1,2})月(\d{1,2})日", txt(tds[0]))
         if not d:
             continue
-        rc = re.search(r"CNAME=pw01sde10(\d{12})", tds[2])
+        rc = re.search(r"CNAME=pw01sde[0-9A-Z]{2}(\d{12})", tds[2])
         galt = (re.search(r'alt="([^"]*)"', tds[2]) or [None, ""])[1]
         dist_t = txt(tds[3])
         dm = re.match(r"(芝|ダ|障)\D*(\d+)", dist_t)
