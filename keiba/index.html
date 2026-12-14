@@ -101,12 +101,91 @@ input[type=range]{accent-color:var(--turf);height:44px;width:100%}
 .kpi span{font-size:13px;color:var(--sub)}
 .rec input{font:16px "Zen Kaku Gothic New",sans-serif;height:40px;width:7.5em;padding:0 6px;border:1px solid var(--rule);border-radius:5px;background:var(--bg);color:var(--ink)}
 .bt td,.bt th{font-size:14px}
+.nav{background:var(--turf);color:#fff;border-bottom:1px solid rgba(255,255,255,.18)}
+.nav .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:10px max(5vw,16px)}
+.nav b{font:400 18px "Dela Gothic One",sans-serif;margin-right:auto}
+.nav a{color:#d7eadf;text-decoration:none;font-weight:700;min-height:44px;display:inline-flex;align-items:center;padding:0 14px;border-radius:999px}
+.nav a[aria-current=page]{background:#fff;color:var(--turf)}
+.nav a:focus-visible{outline:3px solid var(--gold)}
+.view[hidden]{display:none}
+.lhead{background:var(--turf);color:#fff}
+.lhead .kpis{margin:18px 0 0}
+.lhead .kpi{border-top-color:rgba(255,255,255,.6)}
+.lhead .kpi span{color:#d7eadf}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chip{font:700 15px "Zen Kaku Gothic New",sans-serif;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.lhead .chip{background:transparent;color:#fff;border-color:rgba(255,255,255,.45)}
+.lhead .chip[aria-pressed=true]{background:#fff;color:var(--turf)}
+.lv tbody tr{cursor:pointer}
+.lv tbody tr:hover,.lv tbody tr.sel{background:var(--turf2)}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:1px 8px;border-radius:4px;white-space:nowrap}
+.tag.buy{background:var(--red);color:#fff}
+.tag.hit{background:var(--gold);color:#111}
+.tag.miss{background:var(--rule);color:var(--ink)}
+.dt tr.pick td{background:color-mix(in srgb,var(--red) 10%,transparent)}
+.hbar{position:relative;height:12px;background:var(--rule);border-radius:6px;min-width:80px}
+.hbar i{position:absolute;top:0;bottom:0;background:var(--turf);border-radius:6px}
+.hbar i.r{background:var(--red)}
+.hbar .mid{position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--ink)}
+.dots{position:relative;height:56px;border-bottom:1px solid var(--rule);margin:8px 0 26px}
+.dots span{position:absolute;bottom:-6px;transform:translateX(-50%);width:12px;height:12px;border-radius:50%;background:var(--turf)}
+.dots span.r{background:var(--red)}
+.dots span.g{background:var(--sub)}
+.dots em{position:absolute;bottom:12px;transform:translateX(-50%);font-style:normal;font-size:13px;white-space:nowrap}
+@media(min-width:861px){#lv-detail{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}}
+.state{padding:14px;border:1px dashed var(--rule);border-radius:8px;color:var(--sub)}
 @media(max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.race .wide{grid-column:auto}th,td{padding:6px 3px}.res table{font-size:14px}.no{width:22px;height:22px;font-size:12px;margin-right:4px}.hide-s{display:none}.mk{font-size:17px}}
 @media(prefers-reduced-motion:no-preference){.bar i{transition:width .45s ease}}
 </style>
 </head>
 <body>
+<nav class="nav" aria-label="画面の切り替え"><div class="wrap">
+  <b>神様ロジック</b>
+  <a href="#live" id="nav-live">実運用</a>
+  <a href="#tool" id="nav-tool">予想ツール</a>
+</div></nav>
+
+<div class="view" id="view-live" hidden>
+  <section class="band lhead"><div class="wrap">
+    <h1>実運用ダッシュボード</h1>
+    <p class="lede" id="lv-sub">発走前に自動で計算した判断と、その結果です。紙上の運用（実際には買わず記録だけ）。</p>
+    <div class="chips" id="lv-leads" role="group" aria-label="判断の時点"></div>
+    <div class="kpis" id="lv-kpis"></div>
+  </div></section>
+
+  <section class="band"><div class="wrap">
+    <div class="state" id="lv-state" style="margin-bottom:12px">記録を読み込んでいます…</div>
+    <div class="chips" id="lv-days" role="group" aria-label="開催日"></div>
+    <div class="grid2">
+      <div>
+        <h2 id="lv-day-title">レース一覧</h2>
+        <div class="scroll"><table class="lv stack" id="lv-races"><thead><tr><th>発走</th><th>レース</th><th class="hide-s">当日の傾向</th><th class="n">最大期待値</th><th>買い目</th><th>結果</th></tr></thead><tbody></tbody></table></div>
+      </div>
+      <div class="card" id="lv-detail">
+        <h3>レースを選ぶと、各馬の判断の中身が出ます</h3>
+      </div>
+    </div>
+  </div></section>
+
+  <section class="band" style="background:var(--panel)"><div class="wrap grid2">
+    <div>
+      <h2>判断時から最終までのオッズの動き</h2>
+      <p class="meta" style="margin-top:-6px">早い時間の大穴は、締切に向けてオッズが上がっていきます。棒は平均の動き、σはばらつきです。</p>
+      <div id="lv-drift"></div>
+    </div>
+    <div>
+      <h2>予測の正確さ</h2>
+      <p class="meta" style="margin-top:-6px">勝ち馬に付けた確率の対数損失。左ほど正確です。</p>
+      <div id="lv-loss"></div>
+      <h3 style="margin-top:18px">買い目の履歴</h3>
+      <div class="scroll"><table class="stack" id="lv-bets"><thead><tr><th>日付</th><th>レース</th><th>時点</th><th>馬</th><th class="n">判断時オッズ</th><th class="n">払戻</th></tr></thead><tbody></tbody></table></div>
+    </div>
+  </div></section>
+</div>
+
+<div class="view" id="view-tool">
 <header class="band top">
   <div class="wrap">
     <h1>神様ロジック競馬予想</h1>
@@ -285,6 +364,7 @@ input[type=range]{accent-color:var(--turf);height:44px;width:100%}
     <p class="note">勝率は十原則の総合点を確率に直し、単勝オッズが示す市場の確率と配合した推定値です。複勝率と買い目の的中率は、その勝率から着順を2万回シミュレーションした値です。重みの初期値は理屈で決めたもので、過去のレース結果で検証したものではありません。予想は確率の推定であり、的中や利益を保証しません。馬券は余裕資金の範囲で。</p>
   </div></section>
 </main>
+</div>
 
 <script>
 {
@@ -724,6 +804,130 @@ const roP=new ResizeObserver(()=>drawPace());roP.observe($('#pace'));
 const roR=new ResizeObserver(()=>drawRadar());roR.observe($('#radar'));
 window.claude?.hot?.snapshot?.(()=>st);
 renderStatic();renderEd();renderAll();renderRec();
+}
+</script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pc=(x,d=1)=>x==null?'未集計':(x*100).toFixed(d)+'%';
+const TH=1.1;
+const L={summary:null,days:{},lead:null,day:null,race:null,loaded:false};
+
+// 画面の切り替え（#live と #tool）
+function route(){
+  const v=location.hash==='#tool'?'tool':'live';
+  $('#view-live').hidden=v!=='live';$('#view-tool').hidden=v!=='tool';
+  $('#nav-live').setAttribute('aria-current',v==='live'?'page':'false');
+  $('#nav-tool').setAttribute('aria-current',v==='tool'?'page':'false');
+  if(v==='tool')window.dispatchEvent(new Event('resize'));
+}
+window.addEventListener('hashchange',route);route();
+
+function leadsOf(){return Object.keys(L.summary?.leads||{}).sort((a,b)=>b-a)}
+function lastLead(r){return Object.keys(r.leads||{}).sort((a,b)=>a-b)[0]}
+
+function renderHead(){
+  const S=L.summary;
+  if(!S){$('#lv-kpis').innerHTML='';$('#lv-leads').innerHTML='';return}
+  $('#lv-sub').textContent=`発走前に自動で計算した判断と、その結果です。紙上の運用（実際には買わず記録だけ）。最終更新 ${S.updated}。買う基準は期待値${TH}以上の単勝。`;
+  const ls=leadsOf();if(!L.lead||!ls.includes(L.lead))L.lead=ls[ls.length-1];
+  $('#lv-leads').innerHTML=ls.map(l=>`<button type="button" class="chip" data-lead="${esc(l)}" aria-pressed="${l===L.lead}">発走${esc(l)}分前の判断</button>`).join('');
+  const g=S.leads[L.lead]||{};
+  const k=[[String(g.races??0),'判断したレース'],[`${g.picks??0}点・${g.hits??0}的中`,'買い目'],[g.cost?pc(g.roi,1):'買い目なし','回収率'],[pc(g.skip,0),'見送りの割合'],[g.sigma==null?'未計測':'σ '+g.sigma.toFixed(2),'判断時と最終のオッズのずれ']];
+  $('#lv-kpis').innerHTML=k.map(([a,b])=>`<div class="kpi"><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join('');
+}
+
+function renderDays(){
+  const S=L.summary,days=(S?.days||[]).slice().reverse();
+  if(!days.length){$('#lv-days').innerHTML='';return}
+  if(!L.day||!L.days[L.day])L.day=days.find(d=>L.days[d.date])?.date||days[0].date;
+  $('#lv-days').innerHTML=days.map(d=>`<button type="button" class="chip" data-day="${esc(d.date)}" aria-pressed="${d.date===L.day}">${esc(d.label)}　${esc(d.races)}R・買い目${esc(d.picks)}</button>`).join('');
+}
+
+function resultTag(r,lead){
+  const picks=r.picks?.[lead]||[];
+  if(!r.result)return picks.length?'<span class="tag buy">結果待ち</span>':'<span class="meta">結果待ち</span>';
+  const o=r.result.order||[];
+  const top=`<span class="meta">${esc(o.slice(0,3).join('-'))}</span>`;
+  if(!picks.length)return top;
+  const won=picks.filter(n=>r.result.win?.[String(n)]);
+  return won.length?`<span class="tag hit">的中 ${esc(won.map(n=>r.result.win[String(n)]).join('・'))}円</span> ${top}`:`<span class="tag miss">外れ</span> ${top}`;
+}
+
+function renderRaces(){
+  const tb=$('#lv-races tbody'),D=L.days[L.day];
+  if(!D){tb.innerHTML='';$('#lv-day-title').textContent='レース一覧';return}
+  $('#lv-day-title').textContent=`${D.label}のレース`;
+  const lead=L.lead;
+  tb.innerHTML=D.races.map((r,i)=>{
+    const ld=r.leads?.[lead]||r.leads?.[lastLead(r)]||{};
+    const ev=ld.ev||[];let bi=-1;ev.forEach((v,j)=>{if(v!=null&&(bi<0||v>ev[bi]))bi=j});
+    const best=bi>=0?`${esc(r.horses[bi]?.no)}番 ${ev[bi].toFixed(2)}`:'';
+    const picks=r.picks?.[lead]||[];
+    return `<tr data-i="${i}" class="${r.key===L.race?'sel':''}"><td>${esc(r.post)}</td><td><b>${esc(r.venue)}${esc(r.R)}R</b> <span class="meta">${esc(r.name)}</span></td><td class="hide-s">${esc(r.bias)}</td><td class="n${bi>=0&&ev[bi]>=TH?' ev hi':''}">${best}</td><td>${picks.length?`<span class="tag buy">単勝 ${esc(picks.join('・'))}</span>`:'<span class="meta">見送り</span>'}</td><td>${resultTag(r,lead)}</td></tr>`;
+  }).join('');
+}
+
+function renderDetail(){
+  const box=$('#lv-detail'),D=L.days[L.day],r=D?.races.find(x=>x.key===L.race);
+  if(!r){box.innerHTML='<h3>レースを選ぶと、各馬の判断の中身が出ます</h3><p class="meta">判断した時点ごとのオッズ、モデルの勝率、期待値、最終オッズ、着順を並べます。</p>';return}
+  const leads=Object.keys(r.leads).sort((a,b)=>b-a),cur=r.leads[L.lead]?L.lead:lastLead(r),ld=r.leads[cur];
+  const picks=new Set(r.picks?.[cur]||[]);
+  const rows=r.horses.map((h,j)=>({h,j,p:ld.p[j]})).sort((a,b)=>(b.p??-1)-(a.p??-1));
+  const head=`<tr><th>馬</th>${leads.map(l=>`<th class="n">${esc(l)}分前</th>`).join('')}<th class="n">最終</th><th class="n">勝率</th><th class="n">期待値</th><th class="n">着順</th></tr>`;
+  const body=rows.map(({h,j})=>{const ev=ld.ev[j],pl=r.result?.place?.[j];
+    return `<tr class="${picks.has(h.no)?'pick':''}"><td><span class="no">${esc(h.no)}</span>${esc(h.name)}</td>${leads.map(l=>`<td class="n">${r.leads[l].odds[j]==null?'':Number(r.leads[l].odds[j]).toFixed(1)}</td>`).join('')}<td class="n">${r.result?.final?.[j]==null?'':Number(r.result.final[j]).toFixed(1)}</td><td class="n">${ld.p[j]==null?'':pc(ld.p[j])}</td><td class="n ev${ev>=TH?' hi':''}">${ev==null?'':ev.toFixed(2)}</td><td class="n">${pl??''}</td></tr>`}).join('');
+  const picksTxt=picks.size?`単勝 ${[...picks].join('・')}番（期待値${TH}以上）`:`見送り（期待値${TH}以上の馬なし）`;
+  box.innerHTML=`<div class="head"><h3>${esc(r.venue)}${esc(r.R)}R ${esc(r.name)}</h3><span class="meta">発走 ${esc(r.post)}　${esc(r.going)}　${esc(r.bias)}</span></div>
+    <p style="margin:0 0 8px"><b>${esc(cur)}分前の判断：</b>${esc(picksTxt)}</p>
+    <div class="scroll"><table class="dt">${'<thead>'+head+'</thead><tbody>'+body+'</tbody>'}</table></div>
+    ${r.csv?'<div class="btns"><button type="button" id="lv-open">予想ツールで開く</button></div>':'<p class="note">このレースは予想ツールに読み込むデータを記録していません（12/14以降の記録から使えます）。</p>'}`;
+  const b=$('#lv-open');if(b)b.onclick=()=>{$('#csv').value=r.csv;$('#csv-in').click();location.hash='tool'};
+}
+
+function renderCharts(){
+  const g=L.summary?.leads?.[L.lead];
+  if(!g){$('#lv-drift').innerHTML='';$('#lv-loss').innerHTML='';return}
+  const mx=Math.max(0.1,...g.bands.map(b=>Math.abs(b.move)));
+  $('#lv-drift').innerHTML=`<table><thead><tr><th>判断時の単勝オッズ</th><th>平均の動き</th><th class="n"></th><th class="n">σ</th><th class="n">頭数</th></tr></thead><tbody>${g.bands.map(b=>{const w=Math.abs(b.move)/mx*50;
+    return `<tr><td>${esc(b.band)}</td><td style="width:40%"><div class="hbar"><span class="mid"></span><i class="${b.move>0?'r':''}" style="left:${b.move>=0?50:50-w}%;width:${w}%"></i></div></td><td class="n">${b.move>0?'＋':''}${(b.move*100).toFixed(0)}%</td><td class="n">${b.sigma.toFixed(2)}</td><td class="n">${esc(b.n)}</td></tr>`}).join('')}</tbody></table>`;
+  const ls=g.loss||{};
+  if(ls.model==null){$('#lv-loss').innerHTML='<div class="state">結果がそろうと表示します。</div>';return}
+  const pts=[['モデル',ls.model,'r'],['判断時のオッズ',ls.odds,'g'],['最終オッズ',ls.final,'']];
+  const lo=Math.min(...pts.map(p=>p[1]))-0.02,hi=Math.max(...pts.map(p=>p[1]))+0.02;
+  $('#lv-loss').innerHTML=`<div class="dots">${pts.map(([n,v,c],k)=>`<span class="${c}" style="left:${(v-lo)/(hi-lo)*100}%"></span><em style="left:${(v-lo)/(hi-lo)*100}%;bottom:${14+k*18}px">${esc(n)} ${v.toFixed(3)}</em>`).join('')}</div><p class="note">${esc(ls.n)}レース。モデルは同じ時点のオッズより正確でも、締切直前のお金を含む最終オッズには届いていません。</p>`;
+}
+
+function renderBets(){
+  const tb=$('#lv-bets tbody'),bs=(L.summary?.bets||[]).filter(b=>String(b.lead)===L.lead).slice().reverse();
+  tb.innerHTML=bs.length?bs.map(b=>`<tr><td>${esc(b.date.slice(4,6))}/${esc(b.date.slice(6))}</td><td>${esc(b.race)}R</td><td>${esc(b.lead)}分前</td><td>${esc(b.no)} ${esc(b.name)}</td><td class="n">${Number(b.odds).toFixed(1)}</td><td class="n">${b.pay?Number(b.pay).toLocaleString()+'円':'外れ'}</td></tr>`).join(''):'<tr><td colspan="6" class="meta">まだ買い目はありません。</td></tr>';
+}
+
+function renderLive(){renderHead();renderDays();renderRaces();renderDetail();renderCharts();renderBets()}
+
+$('#lv-leads').addEventListener('click',e=>{const b=e.target.closest('[data-lead]');if(!b)return;L.lead=b.dataset.lead;renderLive()});
+$('#lv-days').addEventListener('click',e=>{const b=e.target.closest('[data-day]');if(!b)return;L.day=b.dataset.day;L.race=null;renderLive()});
+$('#lv-races').addEventListener('click',e=>{const tr=e.target.closest('tr[data-i]');if(!tr)return;L.race=L.days[L.day].races[+tr.dataset.i].key;renderRaces();renderDetail();if(innerWidth<861)$('#lv-detail').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})});
+
+function setState(t){const s=$('#lv-state');s.hidden=!t;s.textContent=t||''}
+(async()=>{
+  const c=window.claude;
+  if(!c||!c.use){setState('このページを開いている場所では、記録を読み込めません。claude.ai で開いてください。');return}
+  const timer=setTimeout(()=>{if(!L.loaded)setState('記録をまだ読み込めていません。通信が戻ると自動で表示されます。')},10000);
+  const db=await c.use('db');
+  if(!db){clearTimeout(timer);setState('このビューでは記録を読み込めません。');return}
+  db.doc('summary/all').onSnapshot(snap=>{
+    if(!snap.metadata.fromCache){L.loaded=true;clearTimeout(timer)}
+    L.summary=snap.exists?snap.data():null;
+    setState(L.summary?'':(snap.metadata.fromCache?'記録を読み込んでいます…':'まだ記録がありません。週末の自動運転が動くと、ここに表示されます。'));
+    renderLive();
+  },e=>{clearTimeout(timer);setState('記録を読み込めませんでした（'+e.code+'）。');});
+  db.collection('days').onSnapshot(snap=>{
+    L.days={};snap.docs.forEach(d=>{if(d.exists)L.days[d.id]=d.data()});
+    renderLive();
+  },e=>{setState('開催日の記録を読み込めませんでした（'+e.code+'）。');});
+})();
 }
 </script>
 </body>

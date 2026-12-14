@@ -310,7 +310,10 @@ def log_decision(res, race_meta, picks, th, lead=None):
                             "venue": res["race"]["venue"], "R": race_meta.get("R"), "post": race_meta.get("post"), "th": th,
                             "lead": lead, "name": res["race"]["name"], "going": res["going"],
                             "bias": res["bias"],
-                            "rows": [{"no": x["no"], "odds": x["odds"], "p": round(x["p"], 5), "ev": round(x["ev"], 4)} for x in res["rows"]],
+                            "rows": [{"no": x["no"], "name": x["name"], "odds": x["odds"], "p": round(x["p"], 5), "ev": round(x["ev"], 4),
+                                      "bw": x["bw"], "bwd": x["bwd"]} for x in res["rows"]],
+                            "surface": res["race"]["surface"], "dist": res["race"]["dist"],
+                            "csv": tool_csv(res),  # 画面の「予想ツールで開く」用
                             "picks": [x["no"] for x in picks]}, ensure_ascii=False) + "\n")
 
 
@@ -439,7 +442,9 @@ def result_of(lg, lst, cache):
                 if r and r["pay"].get("単勝"):
                     pay = {int(re.findall(r"\d+", c)[0]): y for c, y in r["pay"]["単勝"]}
                     order = [x["no"] for x in sorted([x for x in r["runners"] if x["place"]], key=lambda x: x["place"])[:3]]
-                    res = {"pay": pay, "final": parse_odds_race(r), "order": order}
+                    res = {"pay": pay, "final": parse_odds_race(r), "order": order,
+                           "names": {x["no"]: x["name"] for x in r["runners"]},
+                           "places": {x["no"]: x["place"] for x in r["runners"]}}
     cache[key] = res
     return res
 
